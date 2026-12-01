@@ -42,18 +42,21 @@ document.addEventListener("DOMContentLoaded", () => {
     cb.checked = selectedGames.has(cb.value);
   });
 
-  // 窄螢幕（手機）：月曆格子很窄，事件標題只顯示一行，點擊可看完整標題
+  // 窄螢幕（手機）用清單模式，月曆格子太小放不下標題（想看月曆可在手機開電腦版網站）
   const narrowScreen = window.matchMedia("(max-width: 600px)");
   // 只有滑鼠這類能 hover 的裝置才顯示跟隨游標的預覽圖；手機點一下會觸發 mouseenter 卻不會 mouseleave
   const canHover = window.matchMedia("(hover: hover)");
-  // 手機依內容長高，事件不會被收進「+N more」；桌面月曆維持預設比例
+  const viewForScreen = () => (narrowScreen.matches ? "listMonth" : "dayGridMonth");
+  // 手機清單依內容長高，避免日曆內部出現小捲軸；桌面月曆維持預設比例
   const heightForScreen = () => (narrowScreen.matches ? "auto" : undefined);
 
   const calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: "dayGridMonth",
+    initialView: viewForScreen(),
     locale: "zh-tw",
-    // 全域 bundle 沒有附中文語系檔，按鈕文字要自己翻
+    // 全域 bundle 沒有附中文語系檔，按鈕與清單文字要自己翻
     buttonText: { today: "今天" },
+    allDayText: "全天",
+    noEventsText: "這個月沒有活動",
     height: heightForScreen(),
     events: [],
     // 事件內容：遊戲圖示 + 標題（網站上用圖示代替遊戲名；匯出到 Google 日曆仍是文字）
@@ -79,8 +82,8 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     eventClick: function (info) {
       const imgUrl = info.event.extendedProps.image;
-      // 桌面標題完整顯示，只有附圖片的事件需要點開；手機標題被截斷，任何事件都能點開看全文
-      if (!imgUrl && !narrowScreen.matches) return;
+      // 標題本來就完整顯示，只有附圖片的事件需要點開
+      if (!imgUrl) return;
       removeTooltip(info.el);
       // 日曆上靠圖示分辨遊戲，說明則補上遊戲名稱
       showImageModal(`${info.event.extendedProps.game} ${info.event.title}`, imgUrl);
@@ -137,6 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   narrowScreen.addEventListener("change", () => {
     calendar.setOption("height", heightForScreen());
+    calendar.changeView(viewForScreen());
   });
 
   function removeTooltip(el) {
@@ -149,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 點擊事件時顯示大圖與完整標題（手機沒有 hover，只能靠點擊看圖；沒有圖片時只顯示標題）
+  // 點擊事件時顯示大圖（手機沒有 hover，只能靠點擊看圖）
   function showImageModal(title, imgUrl) {
     const modal = document.createElement("div");
     modal.id = "imgModal";
@@ -157,19 +161,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const box = document.createElement("div");
     box.className = "img-modal-box";
 
-    if (imgUrl) {
-      const img = document.createElement("img");
-      img.src = imgUrl;
-      img.alt = title;
-      box.appendChild(img);
-    } else {
-      box.classList.add("text-only");
-    }
+    const img = document.createElement("img");
+    img.src = imgUrl;
+    img.alt = title;
 
     const caption = document.createElement("p");
     caption.textContent = title; // 用 textContent，標題不會被當成 HTML
 
-    box.append(caption);
+    box.append(img, caption);
     modal.appendChild(box);
     document.body.appendChild(modal);
 
