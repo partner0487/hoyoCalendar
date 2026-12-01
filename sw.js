@@ -1,7 +1,7 @@
 // Service Worker：讓網站可以「加到主畫面」，並在沒有網路時仍能打開。
 // 一律先走網路、失敗才用快取，所以不會讓使用者看到舊版網站。
 // 活動資料本來就存在 localStorage，離線時會顯示上次載入的內容。
-const CACHE = "hoyo-calendar-v1";
+const CACHE = "hoyo-calendar-v2"; // 檔案清單變動時改版本號，舊快取會在 activate 時清掉
 
 // 離線時打開網站需要的檔案
 const CORE = [
@@ -11,8 +11,7 @@ const CORE = [
   "/css/footer.css",
   "/css/check.css",
   "/js/loading.js",
-  "/js/google.js",
-  "/js/busy.js",
+  "/js/subscribe.js",
   "/assets/logo-100.webp",
   "/assets/genshin-64.webp",
   "/assets/starrail-64.webp",
@@ -49,7 +48,7 @@ self.addEventListener("fetch", (event) => {
   const sameOrigin = url.origin === self.location.origin;
   const isFullCalendar = url.href.startsWith("https://cdn.jsdelivr.net/npm/fullcalendar@");
 
-  // 資料 API 與訂閱連結一定要拿最新的；Google 登入等外部資源不經手
+  // 資料 API 與訂閱連結一定要拿最新的；其他外部資源不經手
   if (sameOrigin && (url.pathname.startsWith("/api/") || url.pathname.endsWith(".ics"))) return;
   if (!sameOrigin && !isFullCalendar) return;
 

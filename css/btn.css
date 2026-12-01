@@ -9,8 +9,7 @@
 }
 
 /* --- 通用按鈕基底樣式 --- */
-.login-btn,
-.output-btn,
+.subscribe-btn,
 .update-btn {
   display: inline-flex;
   align-items: center;
@@ -36,67 +35,29 @@
 }
 
 /* 滑鼠懸停通用微動作 */
-.login-btn:not(:disabled):hover,
-.output-btn:not(:disabled):hover,
+.subscribe-btn:not(:disabled):hover,
 .update-btn:not(:disabled):hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 /* 按鈕點擊時的下壓反饋 */
-.login-btn:not(:disabled):active,
-.output-btn:not(:disabled):active,
+.subscribe-btn:not(:disabled):active,
 .update-btn:not(:disabled):active {
   transform: translateY(0);
 }
 
-/* --- 1. 登入 Google 帳號 (質感深曜灰) --- */
-.login-btn {
+/* --- 1. 訂閱日曆 (質感深曜灰) --- */
+.subscribe-btn {
   background-color: rgba(30, 30, 30, 0.9);
   backdrop-filter: blur(4px); /* 毛玻璃質感 */
 }
 
-.login-btn:hover {
+.subscribe-btn:hover {
   background-color: rgba(0, 0, 0, 1);
 }
 
-/* 登入成功後的 active 狀態 (轉為帶有綠色微光，代表安全與連線) */
-.login-btn.active {
-  background-color: rgba(46, 125, 50, 0.9) !important;
-  border-color: rgba(46, 125, 50, 0.3);
-  box-shadow: 0 0 8px rgba(46, 125, 50, 0.2);
-  cursor: default;
-}
-
-/* --- 2. 導出到 Google 日曆 --- */
-.output-btn {
-  background-color: rgba(44, 62, 80, 0.9); /* 深邃雅緻藍 */
-}
-
-.output-btn:hover {
-  background-color: rgba(52, 73, 94, 1);
-}
-
-/* 禁用狀態：優雅的磨砂半透明 */
-.output-btn:disabled {
-  background-color: rgba(180, 180, 180, 0.3);
-  color: rgba(120, 120, 120, 0.6);
-  border-color: rgba(0, 0, 0, 0.03);
-  cursor: not-allowed;
-  transform: none !important;
-  box-shadow: none !important;
-}
-
-/* 🗑️ 刪除模式下的珊瑚紅 */
-.delete-mode {
-  background-color: rgba(211, 47, 47, 0.9) !important; /* 珊瑚紅 */
-  border-color: rgba(211, 47, 47, 0.2);
-}
-.delete-mode:hover {
-  background-color: rgba(198, 40, 40, 1) !important;
-}
-
-/* --- 3. 更新資料 (質感極客藍) --- */
+/* --- 2. 更新資料 (質感極客藍) --- */
 .update-btn {
   background-color: rgba(33, 150, 243, 0.9);
 }
@@ -105,13 +66,7 @@
   background-color: rgba(21, 101, 192, 1);
 }
 
-/* 導出中停用時的樣式 */
-.update-btn:disabled:not(.is-loading) {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* 💡 更新時讓 SVG 產生平滑的無限旋轉動畫（導出中只是停用，不旋轉） */
+/* 💡 更新時讓 SVG 產生平滑的無限旋轉動畫 */
 .update-btn.is-loading .btn-svg {
   animation: spin 1s linear infinite;
 }
@@ -119,4 +74,136 @@
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+/* ─── 訂閱日曆視窗 ─── */
+.sub-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10001; /* 蓋過右上角按鈕 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.sub-box {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 22px 20px 18px;
+  border-radius: 16px;
+  background: #f7f6f1;
+  color: #2b2a27;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.sub-title {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+}
+
+.sub-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  color: #6b6a64;
+  cursor: pointer;
+}
+
+.sub-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* 只有用鍵盤操作時才顯示焦點外框 */
+.sub-close:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.sub-games,
+.sub-label,
+.sub-note,
+.sub-warn {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #5f5e58;
+}
+
+.sub-warn {
+  color: #c62828;
+}
+
+.sub-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.sub-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sub-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.sub-btn:hover {
+  filter: brightness(1.08);
+}
+
+.sub-google {
+  background: #1a73e8;
+  color: #fff;
+}
+
+.sub-apple {
+  background: #2b2a27;
+  color: #fff;
+}
+
+.sub-copy-row {
+  display: flex;
+  gap: 6px;
+}
+
+.sub-url {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #d3d1c7;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12px;
+  color: #2b2a27;
+}
+
+.sub-copy {
+  flex-shrink: 0;
+  background: #e9e7de;
+  color: #2b2a27;
+  border-color: #d3d1c7;
 }

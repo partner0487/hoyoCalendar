@@ -1,5 +1,3 @@
-import { busy, refreshUpdateBtn } from "./busy.js";
-
 const gameColors = {
   原神: "#4CAF50",
   鐵道: "#3F51B5",
@@ -60,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
     displayEventTime: false,
     height: heightForScreen(),
     events: [],
-    // 事件內容：遊戲圖示 + 標題（網站上用圖示代替遊戲名；匯出到 Google 日曆仍是文字）
+    // 事件內容：遊戲圖示 + 標題（網站上用圖示代替遊戲名；訂閱的日曆裡仍是文字）
     eventContent: function (arg) {
       const game = arg.event.extendedProps.game;
       const wrap = document.createElement("div");
@@ -191,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .filter((e) => selectedGames.has(e.game))
       .forEach((e) => {
         calendar.addEvent({
-          // 遊戲由顏色和 eventContent 的圖示表示，標題不重複遊戲名；匯出到 Google 日曆時仍會加上文字
+          // 遊戲由顏色和 eventContent 的圖示表示，標題不重複遊戲名；訂閱的日曆（feed.py）會加上文字
           title: e.title,
           start: e.dates,
           color: gameColors[e.game] || "#2196F3",
@@ -285,8 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadCalendarData(url) {
     loadingScreen.hidden = false;
-    busy.loading = true;
-    refreshUpdateBtn();
+    updateBtn.disabled = true;
     updateBtn.classList.add("is-loading");
     updateText.textContent = "更新中...";
 
@@ -306,13 +303,11 @@ document.addEventListener("DOMContentLoaded", () => {
       events = loadCachedEvents();
     } finally {
       loadingScreen.hidden = true;
-      busy.loading = false;
-      refreshUpdateBtn(); // 導出中的話仍維持停用
+      updateBtn.disabled = false;
       updateBtn.classList.remove("is-loading");
       updateText.textContent = "更新資料";
     }
 
-    // 渲染日曆事件（導出按鈕的啟用狀態由 google.js 依登入狀態控制）
     renderEvents(events);
 
     // ─── 💡 核心新增：優雅解鎖序幕遮罩 ───

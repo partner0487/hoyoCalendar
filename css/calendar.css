@@ -317,40 +317,14 @@ body {
   /* 三個按鈕排成一行；空間不夠時文字用「…」截斷，不換行 */
   .top-right-btns {
     position: static;
-    flex-wrap: nowrap;
     justify-content: center;
-    gap: 4px;
-    max-width: 100%;
+    gap: 8px;
   }
 
-  .login-btn,
-  .output-btn,
+  .subscribe-btn,
   .update-btn {
-    min-width: 0;
-    gap: 4px;
-    padding: 7px 9px;
-    font-size: 11px;
-  }
-
-  .top-right-btns .btn-svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .top-right-btns button span {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  /* 空間不夠時先截斷字最長的「導出」，再來是「登入」；「更新資料」保持完整 */
-  .top-right-btns .update-btn {
-    flex-shrink: 0;
-  }
-
-  .top-right-btns .output-btn {
-    flex-shrink: 3;
+    padding: 8px 14px;
+    font-size: 13px;
   }
 
   .site-title {

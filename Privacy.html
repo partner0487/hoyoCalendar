@@ -74,78 +74,67 @@
 
     <p>
       「二遊更新日曆」（以下稱「本網站」，<a href="https://hoyo-calendar.vercel.app/">hoyo-calendar.vercel.app</a>）
-      彙整《原神》、《崩壞：星穹鐵道》、《鳴潮》、《異環》官方公告中的版本更新與活動日期，並可選擇匯出到您的 Google 日曆。
-      本政策說明本網站會存取哪些資料、如何使用，以及您如何移除授權。
+      彙整《原神》、《崩壞：星穹鐵道》、《鳴潮》、《異環》官方公告中的版本更新與活動日期，並提供日曆訂閱連結。
+      本網站<strong>不需要登入，也不收集任何個人資料</strong>。本政策說明本網站如何運作，以及會在您的裝置上保存哪些資料。
     </p>
 
-    <h2>1. 不需登入即可使用的功能</h2>
-    <p>瀏覽日曆不需要登入，也不需要提供任何個人資料。</p>
+    <h2>1. 我們不收集個人資料</h2>
     <ul>
+      <li>使用本網站不需要註冊或登入任何帳號，也不會要求您提供任何個人資料。</li>
       <li>日曆上的活動資料來自各遊戲的官方公開公告，由本網站伺服器抓取後提供，不包含任何使用者資料。</li>
-      <li>
-        為了讓頁面更快開啟，本網站會在您的瀏覽器本機儲存空間（localStorage）保存兩項資料：
-        已抓取的公開活動清單，以及您勾選要顯示的遊戲。這些資料只存在您的裝置上，不會傳送給本網站或任何第三方。
-      </li>
       <li>本網站不使用 Cookie，也沒有安裝任何分析或廣告追蹤工具。</li>
     </ul>
 
-    <h2>2. 登入 Google 帳號時存取的資料</h2>
-    <p>只有在您主動點擊「登入 Google 帳號」並同意授權後，本網站才會向 Google 申請以下權限：</p>
+    <h2>2. 保存在您裝置上的資料</h2>
+    <p>以下資料只存在您的瀏覽器中，不會傳送給本網站或任何第三方：</p>
     <ul>
       <li>
-        <strong>電子郵件地址</strong>（<code>userinfo.email</code>）：
-        只用來在登入按鈕上顯示您的帳號名稱（@ 之前的部分），讓您確認登入的是哪個帳號。
-        本網站不會保存、記錄或傳送您的電子郵件地址。
+        <strong>本機儲存空間（localStorage）</strong>：已抓取的公開活動清單，以及您勾選要顯示的遊戲，
+        用來讓頁面更快開啟。
       </li>
       <li>
-        <strong>Google 日曆活動</strong>（<code>calendar.events</code>）：
-        只在您點擊按鈕時於您的主要日曆執行下列動作：
-        <ul>
-          <li><strong>導出</strong>：新增活動；若同一天已有同名活動，會搜尋並更新它，避免重複建立。</li>
-          <li>
-            <strong>刪除</strong>：搜尋說明欄含有「由 Hoyo-Calendar 自動產生」的活動並刪除。
-            本網站建立的每個活動都帶有這段說明，您自己建立的其他活動不會被變更。
-          </li>
-        </ul>
+        <strong>網站檔案快取（Service Worker）</strong>：本網站的頁面、樣式與圖示，
+        讓您在沒有網路時仍能打開網站，或將網站加到手機主畫面。
       </li>
     </ul>
-    <p>
-      上述動作都直接在您的瀏覽器與 Google 之間進行。Google 核發的存取權杖只保存在該分頁的記憶體中，
-      關閉或重新整理頁面後就會消失，不會傳送到本網站的伺服器，也不會被保存。
-    </p>
 
-    <h2>3. 資料的分享與使用限制</h2>
+    <h2>3. 日曆訂閱</h2>
     <ul>
-      <li>本網站不會出售、出租或分享您的任何資料給第三方。</li>
-      <li>從 Google 取得的資料不會用於廣告、使用者分析，也不會用來訓練任何人工智慧或機器學習模型。</li>
       <li>
-        本網站使用及傳輸從 Google API 取得的資訊時，會遵守
-        <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank"
-          rel="noopener noreferrer">Google API 服務使用者資料政策</a>，包括其中的「有限使用」（Limited Use）規定。
+        您將訂閱連結（<code>https://hoyo-calendar.vercel.app/calendar.ics</code>）加入 Google 日曆、Apple 行事曆或 Outlook 後，
+        日曆 App 會定期向本網站下載公開的活動清單。
       </li>
+      <li>
+        這些請求只包含您選擇的遊戲篩選，不包含您的帳號或日曆內容。
+        <strong>本網站無法讀取、修改或刪除您日曆中的任何資料。</strong>
+      </li>
+      <li>要停止同步，在日曆 App 中取消訂閱「二遊更新日曆」即可，所有訂閱的活動會一併移除。</li>
     </ul>
 
     <h2>4. 第三方服務</h2>
-    <p>使用本網站時，您的瀏覽器會連線到以下服務。這些服務可能依其各自的隱私權政策記錄您的 IP 位址等連線資訊：</p>
+    <p>使用本網站時，您的瀏覽器或日曆 App 會連線到以下服務。這些服務可能依其各自的隱私權政策記錄您的 IP 位址等連線資訊：</p>
     <ul>
-      <li><strong>Vercel</strong>：本網站的主機服務商。</li>
-      <li><strong>Google</strong>：登入與 Google 日曆功能（Google Identity Services、Google API）。</li>
+      <li><strong>Vercel</strong>：本網站的主機服務商，網頁、資料與訂閱連結都由 Vercel 提供。</li>
       <li><strong>jsDelivr</strong>：載入日曆元件 FullCalendar。</li>
       <li><strong>各遊戲官方網站</strong>：活動預覽圖片直接從官方圖片伺服器載入。</li>
+      <li><strong>Google 日曆</strong>：只有在您點擊「加入 Google 日曆」時才會開啟 Google 日曆網站，後續由 Google 處理。</li>
     </ul>
 
-    <h2>5. 移除授權與刪除資料</h2>
+    <h2>5. 曾使用「登入 Google 帳號」與「導出」功能的使用者</h2>
+    <p>
+      本網站過去提供登入 Google 帳號並將活動匯出到 Google 日曆的功能，已於 2026 年 12 月 1 日移除並改為日曆訂閱。
+      本網站從未保存您的 Google 帳號資料或存取權杖。如果您曾使用該功能：
+    </p>
     <ul>
       <li>
-        <strong>撤銷 Google 授權</strong>：前往
+        <strong>撤銷授權</strong>：前往
         <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google 帳戶的第三方存取權設定</a>，
         移除「二遊更新日曆」的存取權。
       </li>
       <li>
-        <strong>刪除已匯出的活動</strong>：登入後點擊「刪除 Google 日曆所有事件」，或直接在 Google 日曆中手動刪除。
-        撤銷授權不會自動刪除已匯出的活動。
+        <strong>刪除先前匯出的活動</strong>：撤銷授權不會自動刪除已匯出的活動。
+        請在 Google 日曆中搜尋「由 Hoyo-Calendar 自動產生」，即可找到並手動刪除這些活動。
       </li>
-      <li><strong>清除本機資料</strong>：在瀏覽器設定中清除本網站的網站資料即可。</li>
     </ul>
 
     <h2>6. 政策變更</h2>
