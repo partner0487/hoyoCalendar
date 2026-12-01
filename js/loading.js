@@ -301,3 +301,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+// 註冊 Service Worker：可加到主畫面，沒有網路時也能打開（顯示上次載入的活動）
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((err) => console.warn("Service Worker 註冊失敗:", err));
+  });
+}
