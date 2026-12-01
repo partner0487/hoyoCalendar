@@ -281,8 +281,28 @@ document.addEventListener("DOMContentLoaded", () => {
   // 只改按鈕裡的文字 span，保留 SVG 圖示
   const updateText = document.getElementById("updateText");
 
+  // ─── 載入動畫：超過一小段時間還沒載完才顯示，影片也到那時才下載 ───
+  const loadingVideo = document.getElementById("loadingVideo");
+  const LOADING_SHOW_DELAY_MS = 400; // 很快就載完時不顯示，避免動畫閃一下就消失
+  let loadingTimer = null;
+
+  function showLoading() {
+    clearTimeout(loadingTimer);
+    loadingTimer = setTimeout(() => {
+      if (!loadingVideo.src) loadingVideo.src = loadingVideo.dataset.src;
+      loadingScreen.hidden = false;
+      loadingVideo.play().catch(() => {}); // 自動播放被擋時只顯示文字
+    }, LOADING_SHOW_DELAY_MS);
+  }
+
+  function hideLoading() {
+    clearTimeout(loadingTimer);
+    loadingScreen.hidden = true;
+    loadingVideo.pause();
+  }
+
   async function loadCalendarData(url) {
-    loadingScreen.hidden = false;
+    showLoading();
     updateBtn.disabled = true;
     updateBtn.classList.add("is-loading");
     updateText.textContent = "更新中...";
@@ -302,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error("抓取失敗，使用本地資料 fallback:", e);
       events = loadCachedEvents();
     } finally {
-      loadingScreen.hidden = true;
+      hideLoading();
       updateBtn.disabled = false;
       updateBtn.classList.remove("is-loading");
       updateText.textContent = "更新資料";

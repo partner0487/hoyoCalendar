@@ -57,10 +57,12 @@
       二遊更新日曆 正在載入...
     </h2>
   </div>
-  <!-- 背景更新資料時右下角的小通知 -->
-  <div id="loadingScreen" class="loading-toast" role="status" aria-live="polite" hidden>
-    <span class="toast-spinner" aria-hidden="true"></span>
-    <span>正在更新資料…</span>
+  <!-- 更新資料時右下角的載入動畫（影片在需要顯示時才由 loading.js 載入） -->
+  <div id="loadingScreen" class="loading-panel" role="status" aria-live="polite" hidden>
+    <h1>更新資料中 請稍後</h1>
+    <video id="loadingVideo" muted loop playsinline preload="none" data-src="/loading/loading1.mp4">
+      您的瀏覽器不支援影片播放。
+    </video>
   </div>
 
   <header class="site-header">
