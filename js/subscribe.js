@@ -65,6 +65,11 @@ function openSubscribeModal() {
         el("a", { className: "sub-btn sub-google", href: googleUrl, target: "_blank", rel: "noopener noreferrer", textContent: "加入 Google 日曆" }),
         el("a", { className: "sub-btn sub-apple", href: webcalUrl, textContent: "加入 Apple / Outlook 日曆" }),
       ]),
+      // Google 日曆手機 App 不能用網址新增訂閱，只有電腦版網頁可以
+      el("p", {
+        className: "sub-hint",
+        textContent: "Google 日曆請用電腦開啟本網站再按「加入」（手機 App 不支援用網址訂閱），加入後手機 App 會自動同步。",
+      }),
       el("p", { className: "sub-label", textContent: "其他日曆 App：複製以下網址，用「以網址新增日曆」加入" }),
       el("div", { className: "sub-copy-row" }, [urlInput, copyBtn]),
       el("p", {
