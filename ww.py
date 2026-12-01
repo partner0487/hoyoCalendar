@@ -6,6 +6,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 DETAIL_WORKERS = 4  # 同時抓詳細頁的數量，不要開太多以免被官網擋
 
+# 用海外 CDN（hw-media-cdn）的繁體中文版。原本的簡體版放在中國大陸 CDN，
+# 從 Vercel 連線時快時慢、常常超過 8 秒被略過，導致網站上鳴潮整個消失
+WW_BASE = "https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh-tw"
+
 def get_ww_periodic_events():
     today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     end_limit = today + timedelta(days=42)
@@ -39,7 +43,7 @@ def parse_version_tuple(title):
 def _fetch_version_post(post, headers):
     """抓單篇更新公告的詳細頁，回傳版本與下半卡池事件（失敗回傳空清單）。"""
     clean_title = post['articleTitle'].split('更')[0].split('》')[-1].strip()
-    url_detail = f"https://media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh/article/{post['articleId']}.json"
+    url_detail = f"{WW_BASE}/article/{post['articleId']}.json"
 
     det = None
     for _ in range(2):
@@ -57,7 +61,8 @@ def _fetch_version_post(post, headers):
         soup = BeautifulSoup(content, "html.parser")
 
         text = soup.get_text(separator="\n")
-        matches = re.findall(r"✦更新维护时间：\s*(\d{4}年\d{1,2}月\d{1,2}日)", text)
+        # 繁體「更新維護時間」與簡體「更新维护时间」都接受
+        matches = re.findall(r"✦更新(?:維護|维护)(?:時間|时间)：\s*(\d{4}年\d{1,2}月\d{1,2}日)", text)
         if not matches:
             # 沒有日期的事件無法放上行事曆（前端會拿到 null）
             print(f"鳴潮公告找不到更新日期，已略過：{post['articleTitle']}")
@@ -92,7 +97,7 @@ def _fetch_version_post(post, headers):
 
 
 def fetch_ww(target_count=7):
-    url_list = "https://media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh/ArticleMenu.json"
+    url_list = f"{WW_BASE}/ArticleMenu.json"
 
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -108,7 +113,7 @@ def fetch_ww(target_count=7):
     # 1. 篩選出所有更新維護公告
     all_version_posts = [
         p for p in posts
-        if re.search(r"\d+\.\d+", p.get("articleTitle", "")) and "更新维护预告" in p.get("articleTitle", "")
+        if re.search(r"\d+\.\d+", p.get("articleTitle", "")) and re.search(r"更新(?:維護|维护)(?:預告|预告)", p.get("articleTitle", ""))
     ]
 
     # 2. 依照版本號進行數字排序（例如 3.6 > 3.5 > 3.4 ...），不受 JSON 原始順序影響
