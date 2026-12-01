@@ -1,11 +1,8 @@
-/* --- 右上角按鈕容器 --- */
+/* --- 頁首右側按鈕容器 --- */
 .top-right-btns {
-  position: fixed;
-  top: 16px;
-  right: 16px;
   display: flex;
+  flex-wrap: wrap;
   gap: 10px; /* 稍微拉寬間距 */
-  z-index: 10000;
 }
 
 /* --- 通用按鈕基底樣式 --- */

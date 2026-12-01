@@ -44,6 +44,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const calendar = new FullCalendar.Calendar(calendarEl, {
     initialView: viewForScreen(),
     locale: "zh-tw",
+    // 全域 bundle 沒有附中文語系檔，按鈕與清單文字要自己翻
+    buttonText: { today: "今天" },
+    allDayText: "全天",
     noEventsText: "這個月沒有活動",
     // 手機清單模式依內容長高，避免日曆內部出現小捲軸；桌面月曆維持預設比例
     height: heightForScreen(),
@@ -52,7 +55,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const imgUrl = info.event.extendedProps.image;
       if (!imgUrl) return;
       removeTooltip(info.el);
-      showImageModal(info.event.title, imgUrl);
+      // 日曆上靠顏色分辨遊戲，大圖說明則補上遊戲名稱
+      showImageModal(`${info.event.extendedProps.game} ${info.event.title}`, imgUrl);
     },
     eventMouseEnter: function (info) {
       const imgUrl = info.event.extendedProps.image;
@@ -156,11 +160,13 @@ document.addEventListener("DOMContentLoaded", () => {
       .filter((e) => selectedGames.has(e.game))
       .forEach((e) => {
         calendar.addEvent({
-          title: `${e.game} ${e.title}`,
+          // 顏色已代表遊戲（上方篩選按鈕就是圖例），標題不再重複遊戲名；匯出到 Google 日曆時仍會加上
+          title: e.title,
           start: e.dates,
           color: gameColors[e.game] || "#2196F3",
           classNames: e.image ? ["has-image"] : [],
           extendedProps: {
+            game: e.game,
             image: e.image,
           },
         });
@@ -171,7 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const updateText = document.getElementById("updateText");
 
   async function loadCalendarData(url) {
-    loadingScreen.style.display = "inline-block";
+    loadingScreen.hidden = false;
     busy.loading = true;
     refreshUpdateBtn();
     updateBtn.classList.add("is-loading");
@@ -192,7 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error("抓取失敗，使用本地資料 fallback:", e);
       events = loadCachedEvents();
     } finally {
-      loadingScreen.style.display = "none";
+      loadingScreen.hidden = true;
       busy.loading = false;
       refreshUpdateBtn(); // 導出中的話仍維持停用
       updateBtn.classList.remove("is-loading");

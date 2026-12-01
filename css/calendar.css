@@ -20,6 +20,89 @@ body {
   margin: 0 auto; /* 置中 */
   margin-bottom: 20px;
 }
+
+/* ─── 頁首：與日曆同寬，左邊標題、右邊按鈕 ─── */
+.site-header {
+  max-width: 1000px;
+  margin: 12px auto 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.site-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+/* 遊戲篩選列：放在日曆正上方 */
+.game-filter {
+  max-width: 1000px;
+  margin: 0 auto 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+
+/* 已過去的活動淡化，視線集中在之後的活動；滑過時恢復 */
+.fc-event-past {
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+.fc-event-past:hover {
+  opacity: 1;
+}
+
+/* ─── 背景更新資料時的右下角小通知 ─── */
+.loading-toast {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(30, 30, 30, 0.9);
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  animation: toast-in 0.25s ease-out;
+}
+
+/* display: flex 會蓋過 hidden 屬性，要明確隱藏 */
+.loading-toast[hidden] {
+  display: none;
+}
+
+.toast-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 /* 修改 calendar 的格線為黑色 */
 .fc .fc-scrollgrid,
 .fc .fc-scrollgrid section {
@@ -83,13 +166,15 @@ body {
 
 /* ─── 手機版排版（日曆本身在 JS 裡切換成清單模式） ─── */
 @media (max-width: 600px) {
-  /* 右上角按鈕改成放在頁首、可換行，不再浮在標題上 */
+  /* 頁首改成上下排列：標題在上、按鈕在下，都置中 */
+  .site-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+
   .top-right-btns {
-    position: static;
-    flex-wrap: wrap;
     justify-content: center;
     gap: 6px;
-    margin: 8px 0;
   }
 
   .login-btn,
@@ -99,16 +184,13 @@ body {
     font-size: 12px;
   }
 
-  h1 {
+  .site-title {
     font-size: 1.4rem;
-    text-align: center;
   }
 
   /* 四個遊戲篩選換行排列 */
-  #gameFilter {
-    flex-wrap: wrap;
-    gap: 8px !important;
-    margin-top: 8px;
+  .game-filter {
+    gap: 8px;
   }
 
   .game-card {
