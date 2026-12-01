@@ -163,6 +163,59 @@
   color: #8a5a00;
 }
 
+/* 區塊標題：「全部合在一個日曆」／「每款遊戲分開訂閱」 */
+.sub-section {
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2b2a27;
+}
+
+.sub-section:first-of-type {
+  margin-top: 4px;
+}
+
+/* 每款遊戲一列 */
+.sub-game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sub-game-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-left: 4px solid var(--game-color);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.sub-game-row img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sub-game-name {
+  flex: 1;
+  font-weight: 700;
+  color: var(--game-color);
+}
+
+.sub-mini {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sub-note-tight {
+  margin: 8px 0 16px;
+}
+
 /* 「加不進去？」備用方式：看起來像文字連結的按鈕 */
 .sub-fallback {
   padding: 0;

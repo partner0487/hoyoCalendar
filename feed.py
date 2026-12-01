@@ -9,6 +9,22 @@ from datetime import datetime, timedelta, timezone
 CALENDAR_NAME = "二遊更新日曆"
 SITE_URL = "https://hoyo-calendar.vercel.app"
 
+# 單一遊戲訂閱（/calendar/genshin.ics 等）用的網址代號、日曆顏色。
+# 日曆 App 的訂閱日曆只能有一種顏色，所以每款遊戲分開訂閱才能各自上色。
+GAME_CODES = {"genshin": "原神", "starrail": "鐵道", "ww": "鳴潮", "nte": "異環"}
+GAME_COLORS = {"原神": "#4CAF50", "鐵道": "#3F51B5", "鳴潮": "#E91E63", "異環": "#7B1FA2"}
+ALL_GAMES = list(GAME_CODES.values())
+
+
+def calendar_name(games):
+    """日曆名稱要依內容區分，Google 才不會把不同遊戲的訂閱當成同一個日曆。"""
+    if not games or set(games) >= set(ALL_GAMES):
+        return CALENDAR_NAME
+    ordered = [g for g in ALL_GAMES if g in games]
+    if len(ordered) == 1:
+        return f"{CALENDAR_NAME}・{ordered[0]}"
+    return f"{CALENDAR_NAME}（{'、'.join(ordered)}）"
+
 
 def _escape(text):
     """iCalendar 文字欄位要跳脫反斜線、分號、逗號與換行。"""
@@ -51,13 +67,18 @@ def build_ics(events, games=None):
         "PRODID:-//hoyo-calendar//zh-TW",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
-        f"X-WR-CALNAME:{_escape(CALENDAR_NAME)}",
+        f"X-WR-CALNAME:{_escape(calendar_name(games))}",
         f"X-WR-CALDESC:{_escape('原神、崩壞：星穹鐵道、鳴潮、異環的版本與活動更新 ' + SITE_URL)}",
         "X-WR-TIMEZONE:Asia/Taipei",
         # 建議日曆 App 每 6 小時重新抓一次（實際頻率由各 App 決定，Google 約 8–24 小時）
         "REFRESH-INTERVAL;VALUE=DURATION:PT6H",
         "X-PUBLISHED-TTL:PT6H",
     ]
+    # 單一遊戲時提示日曆顏色（Apple 行事曆會採用；Google 不支援，需在 Google 日曆手動設定）
+    if games and len(games) == 1:
+        color = GAME_COLORS.get(next(iter(games)))
+        if color:
+            lines.append(f"X-APPLE-CALENDAR-COLOR:{color}")
 
     for e in events:
         if games and e.get("game") not in games:

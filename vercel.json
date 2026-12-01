@@ -9,6 +9,10 @@
     {
       "source": "/calendar.ics",
       "destination": "/api/subscribe.py"
+    },
+    {
+      "source": "/calendar/:game(genshin|starrail|ww|nte).ics",
+      "destination": "/api/subscribe.py?game=:game"
     }
   ],
   "headers": [

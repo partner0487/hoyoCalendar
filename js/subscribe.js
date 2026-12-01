@@ -3,6 +3,19 @@
 const FEED_PATH = "/calendar.ics";
 const ALL_GAMES = ["原神", "鐵道", "鳴潮", "異環"];
 
+// 每款遊戲分開訂閱：訂閱日曆只能有一種顏色，分開訂閱才能各自上色。
+// 用不同路徑（不是 ?games= 參數），Google 才不會把它們當成同一個日曆。
+const GAME_FEEDS = {
+  原神: { path: "/calendar/genshin.ics", icon: "/assets/genshin-64.webp", color: "#4CAF50" },
+  鐵道: { path: "/calendar/starrail.ics", icon: "/assets/starrail-64.webp", color: "#3F51B5" },
+  鳴潮: { path: "/calendar/ww.ics", icon: "/assets/wuwa-64.webp", color: "#E91E63" },
+  異環: { path: "/calendar/nte.ics", icon: "/assets/nte-64.webp", color: "#7B1FA2" },
+};
+
+const toWebcal = (url) => url.replace(/^https?:/, "webcal:");
+// Google 一鍵加入：cid 要給 webcal:// 網址（給 https:// 會直接顯示「無法新增日曆」）
+const googleAddLink = (url) => "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(toWebcal(url));
+
 function selectedGames() {
   return [...document.querySelectorAll("#gameFilter input:checked")].map((cb) => cb.value);
 }
@@ -23,9 +36,8 @@ function el(tag, props = {}, children = []) {
 function openSubscribeModal() {
   const games = selectedGames();
   const httpsUrl = feedUrl(games);
-  const webcalUrl = httpsUrl.replace(/^https?:/, "webcal:");
-  // Google 一鍵加入：cid 要給 webcal:// 網址（給 https:// 會直接顯示「無法新增日曆」）
-  const googleOneClick = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcalUrl);
+  const webcalUrl = toWebcal(httpsUrl);
+  const googleOneClick = googleAddLink(httpsUrl);
   // 備用：Google 日曆的「加入日曆網址」頁面，讓使用者自己貼上網址
   const googleAddByUrl = "https://calendar.google.com/calendar/u/0/r/settings/addbyurl";
 
@@ -92,13 +104,33 @@ function openSubscribeModal() {
       );
     });
 
+    // 每款遊戲一列：遊戲圖示 + 名稱 + Google / Apple 一鍵加入
+    const perGameRows = games.map((game) => {
+      const feed = GAME_FEEDS[game];
+      const url = new URL(feed.path, location.origin).href;
+      return el("div", { className: "sub-game-row" }, [
+        el("img", { src: feed.icon, alt: "", width: 24, height: 24 }),
+        el("span", { className: "sub-game-name", textContent: game }),
+        el("a", { className: "sub-mini sub-google", href: googleAddLink(url), target: "_blank", rel: "noopener noreferrer", textContent: "Google" }),
+        el("a", { className: "sub-mini sub-apple", href: toWebcal(url), textContent: "Apple / Outlook" }),
+      ]);
+    });
+    perGameRows.forEach((row, i) => row.style.setProperty("--game-color", GAME_FEEDS[games[i]].color));
+
     body.push(
+      el("p", { className: "sub-section", textContent: "全部合在一個日曆（單一顏色）" }),
       el("p", { className: "sub-games", textContent: `包含：${games.join("、")}（依上方勾選的遊戲）` }),
       el("div", { className: "sub-actions" }, [
         googleBtn,
         el("a", { className: "sub-btn sub-apple", href: webcalUrl, textContent: "加入 Apple / Outlook 日曆" }),
       ]),
       googleHint,
+      el("p", { className: "sub-section", textContent: "或每款遊戲分開訂閱（可各自設定顏色）" }),
+      el("div", { className: "sub-game-list" }, perGameRows),
+      el("p", {
+        className: "sub-note sub-note-tight",
+        textContent: "Apple 行事曆會自動套用遊戲顏色；Google 日曆請在左側日曆名稱旁的「⋮」選單自行選顏色。",
+      }),
       el("p", { className: "sub-label", textContent: "其他日曆 App：複製以下網址，用「以網址新增日曆」加入" }),
       el("div", { className: "sub-copy-row" }, [urlInput, copyBtn]),
       el("p", {

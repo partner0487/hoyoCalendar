@@ -4,7 +4,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
-from feed import build_ics
+from feed import GAME_CODES, build_ics
 from main import fetch_all, timing_header
 
 # 跟 /api/update 一樣讓 Vercel CDN 快取，日曆 App 定期抓取時不會每次都去爬官網
@@ -21,8 +21,10 @@ class handler(BaseHTTPRequestHandler):
 
     def _respond(self, send_body):
         # ?games=原神,鐵道 只訂閱特定遊戲；沒給就是全部
+        # /calendar/genshin.ics 這類單一遊戲網址由 vercel.json 轉成 ?game=genshin
         query = parse_qs(urlparse(self.path).query)
         games = {g.strip() for v in query.get("games", []) for g in v.split(",") if g.strip()}
+        games |= {GAME_CODES[c] for c in query.get("game", []) if c in GAME_CODES}
 
         try:
             body = build_ics(fetch_all(), games).encode("utf-8")
