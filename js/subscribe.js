@@ -24,7 +24,8 @@ function openSubscribeModal() {
   const games = selectedGames();
   const httpsUrl = feedUrl(games);
   const webcalUrl = httpsUrl.replace(/^https?:/, "webcal:");
-  const googleUrl = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcalUrl);
+  // Google 要直接給 https 網址：webcal:// 會被 Google 當成 http:// 下載，遇到 Vercel 轉址到 https 就加不進去
+  const googleUrl = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(httpsUrl);
 
   const close = () => {
     modal.remove();
