@@ -76,7 +76,8 @@ def _fetch_version_post(post, headers):
                 "game": "鳴潮",
                 "title": clean_title,
                 "dates": dt.strftime("%Y-%m-%d"),
-                "image": img_url
+                "image": img_url,
+                "type": "version",  # 給 predict.py 推算下個版本與前瞻用
             },
             {
                 "game": "鳴潮",

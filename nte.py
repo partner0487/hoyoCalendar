@@ -106,13 +106,17 @@ def parse_single_page(soup, headers):
                 if a_tag and a_tag.get("href"):
                     detail_url = "https://nte.iwplay.com.tw" + a_tag["href"]
 
-                results.append({
+                event = {
                     "game": "異環",
                     "title": clean_title,
                     "dates": dt.strftime("%Y-%m-%d"),
                     "image": None,
                     "_detail_url": detail_url
-                })
+                }
+                # 帶版本號的角色新聞就是該版本上線當天發的公告，當作版本更新日
+                if version_match:
+                    event["type"] = "version"
+                results.append(event)
 
             except Exception as ex:
                 print(f"異環新聞解析出錯: {ex} (標題: {title})")

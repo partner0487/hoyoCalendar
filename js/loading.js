@@ -195,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
           title: e.title,
           start: e.dates,
           color: gameColors[e.game] || "#2196F3",
-          classNames: e.image ? ["has-image"] : [],
+          classNames: [e.image && "has-image", e.estimated && "is-estimated"].filter(Boolean),
           extendedProps: {
             game: e.game,
             image: e.image,

@@ -162,6 +162,19 @@ body {
   font-size: 1em;
 }
 
+/* 推算出來的事件（下個版本、版本前瞻）：虛線外框 + 斜紋，和官方公告的日期區分 */
+.fc-daygrid-event.is-estimated {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.9);
+  background-image: repeating-linear-gradient(135deg,
+      rgba(255, 255, 255, 0.18) 0 6px,
+      transparent 6px 12px);
+}
+
+.fc-list-event.is-estimated .fc-list-event-dot {
+  border-style: dashed;
+}
+
 /* 有圖片的事件可以點開看大圖 */
 .fc-event.has-image {
   cursor: pointer;

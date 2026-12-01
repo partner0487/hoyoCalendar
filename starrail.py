@@ -76,7 +76,8 @@ def fetch_starrail():
                 "game": "鐵道",
                 "title": clean_title,
                 "dates": version_date.strftime("%Y-%m-%d"),
-                "image": img_url
+                "image": img_url,
+                "type": "version",  # 給 predict.py 推算下個版本與前瞻用
             })
 
             # 下半池：版本更新說明裡沒有寫下半池日期，只能用版本日 + 20 天推估

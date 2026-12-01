@@ -4,6 +4,7 @@ from genshin import fetch_genshin
 from starrail import fetch_starrail
 from ww import fetch_ww
 from nte import fetch_nte
+from predict import predict_events
 
 
 FETCHERS = [
@@ -30,6 +31,9 @@ def fetch_all():
         results = []
         for f in futures:  # 依 FETCHERS 順序合併，輸出順序跟以前一樣
             results.extend(f.result())
+
+    # 推算下個版本與版本前瞻（標題帶「（預估）」）
+    results.extend(predict_events(results))
 
     return results
 

@@ -62,6 +62,7 @@ def fetch_genshin():
                 "title": clean_title + " 更新",
                 "dates": version_date.strftime("%Y-%m-%d"),
                 "image": img_url,
+                "type": "version",  # 給 predict.py 推算下個版本與前瞻用
             })
 
         if version_date:
