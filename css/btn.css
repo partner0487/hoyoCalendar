@@ -1,8 +1,11 @@
-/* --- 頁首右側按鈕容器 --- */
+/* --- 右上角按鈕容器（手機版在 calendar.css 改成跟著頁首排列） --- */
 .top-right-btns {
+  position: fixed;
+  top: 16px;
+  right: 16px;
   display: flex;
-  flex-wrap: wrap;
   gap: 10px; /* 稍微拉寬間距 */
+  z-index: 10000;
 }
 
 /* --- 通用按鈕基底樣式 --- */

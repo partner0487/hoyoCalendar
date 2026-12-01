@@ -21,29 +21,18 @@ body {
   margin-bottom: 20px;
 }
 
-/* ─── 頁首：與日曆同寬，左邊標題、右邊按鈕 ─── */
-.site-header {
-  max-width: 1000px;
-  margin: 12px auto 16px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
+/* ─── 頁首：標題靠左；按鈕固定在右上角（見 btn.css） ─── */
 .site-title {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 1.8rem;
+  gap: 8px;
+  margin: 0.67em 0 0;
+  font-size: 2em;
 }
 
-/* 遊戲篩選列：放在日曆正上方 */
+/* 遊戲篩選列：置中 */
 .game-filter {
-  max-width: 1000px;
-  margin: 0 auto 8px;
+  margin: 8px auto 16px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -211,13 +200,18 @@ body {
 
 /* ─── 手機版排版（日曆本身在 JS 裡切換成清單模式） ─── */
 @media (max-width: 600px) {
-  /* 頁首改成上下排列：標題在上、按鈕在下，都置中 */
+  /* 頁首改成上下排列：標題在上、按鈕在下，都置中（固定在右上角會蓋住標題） */
   .site-header {
+    display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 8px;
+    margin-top: 12px;
   }
 
   .top-right-btns {
+    position: static;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 6px;
   }
@@ -230,6 +224,7 @@ body {
   }
 
   .site-title {
+    margin: 0;
     font-size: 1.4rem;
   }
 
