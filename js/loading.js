@@ -55,8 +55,9 @@ document.addEventListener("DOMContentLoaded", () => {
     locale: "zh-tw",
     // 全域 bundle 沒有附中文語系檔，按鈕與清單文字要自己翻
     buttonText: { today: "今天" },
-    allDayText: "全天",
     noEventsText: "這個月沒有活動",
+    // 活動都是整天的，清單不顯示「全天」時間欄
+    displayEventTime: false,
     height: heightForScreen(),
     events: [],
     // 事件內容：遊戲圖示 + 標題（網站上用圖示代替遊戲名；匯出到 Google 日曆仍是文字）
