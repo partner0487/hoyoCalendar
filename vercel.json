@@ -4,6 +4,10 @@
     {
       "source": "/api/update",
       "destination": "/api/update.py"
+    },
+    {
+      "source": "/calendar.ics",
+      "destination": "/api/subscribe.py"
     }
   ],
   "headers": [

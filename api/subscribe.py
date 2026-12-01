@@ -1,0 +1,38 @@
+# api/subscribe.py — 日曆訂閱網址 /calendar.ics（vercel.json 轉到這裡）
+# 檔名不能叫 calendar.py：會蓋掉 Python 內建的 calendar 模組，requests 會跟著壞掉
+import traceback
+from http.server import BaseHTTPRequestHandler
+from urllib.parse import parse_qs, urlparse
+
+from feed import build_ics
+from main import fetch_all
+
+# 跟 /api/update 一樣讓 Vercel CDN 快取，日曆 App 定期抓取時不會每次都去爬官網
+CACHE_OK = "public, max-age=0, s-maxage=600, stale-while-revalidate=86400"
+
+
+class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        # ?games=原神,鐵道 只訂閱特定遊戲；沒給就是全部
+        query = parse_qs(urlparse(self.path).query)
+        games = {g.strip() for v in query.get("games", []) for g in v.split(",") if g.strip()}
+
+        try:
+            body = build_ics(fetch_all(), games).encode("utf-8")
+        except Exception:
+            # 回傳錯誤時日曆 App 會保留上次的內容，細節只記在 Vercel log
+            traceback.print_exc()
+            self.send_response(500)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write("日曆產生失敗，請稍後再試".encode("utf-8"))
+            return
+
+        self.send_response(200)
+        self.send_header("Content-Type", "text/calendar; charset=utf-8")
+        self.send_header("Content-Disposition", 'inline; filename="hoyo-calendar.ics"')
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", CACHE_OK)
+        self.end_headers()
+        self.wfile.write(body)
