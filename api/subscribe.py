@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
 from feed import build_ics
-from main import fetch_all
+from main import fetch_all, timing_header
 
 # 跟 /api/update 一樣讓 Vercel CDN 快取，日曆 App 定期抓取時不會每次都去爬官網
 CACHE_OK = "public, max-age=0, s-maxage=600, stale-while-revalidate=86400"
@@ -45,6 +45,8 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Content-Disposition", 'inline; filename="hoyo-calendar.ics"')
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Cache-Control", CACHE_OK)
+        # 各遊戲抓取耗時，例如 genshin=0.3s; ww=timeout，用來排查哪個官網變慢
+        self.send_header("X-Fetch-Timing", timing_header())
         self.end_headers()
         if send_body:
             self.wfile.write(body)
