@@ -5,12 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <link rel="icon" href="/assets/logo_black_removebg.png" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png" />
   <title>二遊更新日曆</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet"
-    crossorigin="anonymous" />
+  <!-- 樣式放在 head，避免頁面先以無樣式狀態閃一下 -->
+  <link rel="stylesheet" href="./css/btn.css" />
+  <link rel="stylesheet" href="./css/calendar.css" />
+  <link rel="stylesheet" href="./css/footer.css" />
+  <link rel="stylesheet" href="./css/check.css" />
 
+  <!-- FullCalendar v6 的樣式由 JS 自動注入，不需要另外載入 CSS -->
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js" crossorigin="anonymous"></script>
 </head>
 
@@ -75,14 +79,14 @@
   </div>
 
   <h1>
-    <img src="/assets/logo_white_removebg.png" style="height: 50px; vertical-align: middle" alt="Logo" />
+    <img src="/assets/logo-100.webp" width="50" height="50" style="vertical-align: middle" alt="Logo" />
     二遊更新日曆
 
     <div id="gameFilter" style="display: flex; justify-content: center; align-items: center; gap: 15px;">
       <label class="game-cb-label">
         <input type="checkbox" value="原神" checked>
         <div class="game-card genshin-active">
-          <img src="/assets/genshin.png" class="game-avatar" alt="原神" />
+          <img src="/assets/genshin-64.webp" width="32" height="32" class="game-avatar" alt="原神" />
           <span>原神</span>
         </div>
       </label>
@@ -90,7 +94,7 @@
       <label class="game-cb-label">
         <input type="checkbox" value="鐵道" checked>
         <div class="game-card starrail-active">
-          <img src="/assets/starrail.png" class="game-avatar" alt="鐵道" />
+          <img src="/assets/starrail-64.webp" width="32" height="32" class="game-avatar" alt="鐵道" />
           <span>鐵道</span>
         </div>
       </label>
@@ -98,7 +102,7 @@
       <label class="game-cb-label">
         <input type="checkbox" value="鳴潮" checked>
         <div class="game-card wuwa-active">
-          <img src="/assets/wuwa.png" class="game-avatar" alt="鳴潮" />
+          <img src="/assets/wuwa-64.webp" width="32" height="32" class="game-avatar" alt="鳴潮" />
           <span>鳴潮</span>
         </div>
       </label>
@@ -106,7 +110,7 @@
       <label class="game-cb-label">
         <input type="checkbox" value="異環" checked>
         <div class="game-card nte-active">
-          <img src="/assets/nte.jpg" class="game-avatar" alt="異環" />
+          <img src="/assets/nte-64.webp" width="32" height="32" class="game-avatar" alt="異環" />
           <span>異環</span>
         </div>
       </label>
@@ -133,10 +137,6 @@
   <script src="./js/google.js" type="module"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://apis.google.com/js/api.js" async defer></script>
-  <link rel="stylesheet" href="./css/btn.css" />
-  <link rel="stylesheet" href="./css/calendar.css" />
-  <link rel="stylesheet" href="./css/footer.css" />
-  <link rel="stylesheet" href="./css/check.css" />
 
 </body>
 
