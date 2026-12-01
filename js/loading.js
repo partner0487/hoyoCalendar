@@ -7,6 +7,14 @@ const gameColors = {
   異環: "#7B1FA2"
 };
 
+// 日曆事件前的遊戲圖示（與上方篩選按鈕同一組圖）
+const gameIcons = {
+  原神: "/assets/genshin-64.webp",
+  鐵道: "/assets/starrail-64.webp",
+  鳴潮: "/assets/wuwa-64.webp",
+  異環: "/assets/nte-64.webp",
+};
+
 let selectedGames = new Set(["原神", "鐵道", "鳴潮", "異環"]);
 
 // 讀取快取的事件；舊版可能存過 API 的錯誤物件，不是陣列就當作沒有快取
@@ -51,6 +59,27 @@ document.addEventListener("DOMContentLoaded", () => {
     // 手機清單模式依內容長高，避免日曆內部出現小捲軸；桌面月曆維持預設比例
     height: heightForScreen(),
     events: [],
+    // 事件內容：遊戲圖示 + 標題（網站上用圖示代替遊戲名；匯出到 Google 日曆仍是文字）
+    eventContent: function (arg) {
+      const game = arg.event.extendedProps.game;
+      const wrap = document.createElement("div");
+      wrap.className = "event-content";
+
+      if (gameIcons[game]) {
+        const icon = document.createElement("img");
+        icon.src = gameIcons[game];
+        icon.alt = game; // 螢幕閱讀器仍會念出遊戲名
+        icon.className = "event-game-icon";
+        wrap.appendChild(icon);
+      }
+
+      const title = document.createElement("span");
+      title.className = "event-title";
+      title.textContent = arg.event.title; // 用 textContent，標題不會被當成 HTML
+      wrap.appendChild(title);
+
+      return { domNodes: [wrap] };
+    },
     eventClick: function (info) {
       const imgUrl = info.event.extendedProps.image;
       if (!imgUrl) return;
@@ -160,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .filter((e) => selectedGames.has(e.game))
       .forEach((e) => {
         calendar.addEvent({
-          // 顏色已代表遊戲（上方篩選按鈕就是圖例），標題不再重複遊戲名；匯出到 Google 日曆時仍會加上
+          // 遊戲由顏色和 eventContent 的圖示表示，標題不重複遊戲名；匯出到 Google 日曆時仍會加上文字
           title: e.title,
           start: e.dates,
           color: gameColors[e.game] || "#2196F3",
