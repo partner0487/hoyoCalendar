@@ -202,6 +202,82 @@ document.addEventListener("DOMContentLoaded", () => {
           },
         });
       });
+
+    renderUpcoming(events);
+  }
+
+  // ─── 「即將到來」卡片：每款勾選的遊戲顯示最近的下一個活動與倒數天數 ───
+  const upcomingEl = document.getElementById("upcoming");
+  const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+
+  // "YYYY-MM-DD" 轉成本地時間當天 0 點（直接 new Date("YYYY-MM-DD") 會被當成 UTC）
+  function parseLocalDate(s) {
+    const [y, m, d] = s.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function countdownText(days) {
+    if (days === 0) return "今天";
+    if (days === 1) return "明天";
+    return `還有 ${days} 天`;
+  }
+
+  function renderUpcoming(events) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    upcomingEl.replaceChildren();
+    for (const game of Object.keys(gameColors)) {
+      if (!selectedGames.has(game)) continue;
+
+      // 同一天有多個活動時，優先顯示官方公告的（非預估）
+      const next = events
+        .filter((e) => e.game === game && e.dates && parseLocalDate(e.dates) >= today)
+        .sort((a, b) => a.dates.localeCompare(b.dates) || Number(!!a.estimated) - Number(!!b.estimated))[0];
+      if (!next) continue;
+
+      const date = parseLocalDate(next.dates);
+      const days = Math.round((date - today) / 86400000);
+
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "upcoming-card";
+      card.style.setProperty("--game-color", gameColors[game]);
+      card.title = "在月曆上查看";
+      card.addEventListener("click", () => calendar.gotoDate(next.dates));
+
+      const head = document.createElement("div");
+      head.className = "upcoming-head";
+      const icon = document.createElement("img");
+      icon.src = gameIcons[game];
+      icon.alt = "";
+      icon.width = icon.height = 20;
+      const name = document.createElement("span");
+      name.className = "upcoming-game";
+      name.textContent = game;
+      const count = document.createElement("span");
+      count.className = "upcoming-count" + (days <= 1 ? " is-soon" : "");
+      count.textContent = countdownText(days);
+      head.append(icon, name, count);
+
+      const title = document.createElement("div");
+      title.className = "upcoming-title";
+      title.textContent = next.title.replace("（預估）", ""); // 預估改用標籤顯示
+
+      const meta = document.createElement("div");
+      meta.className = "upcoming-date";
+      meta.textContent = `${date.getMonth() + 1}/${date.getDate()}（${WEEKDAYS[date.getDay()]}）`;
+      if (next.estimated) {
+        const tag = document.createElement("span");
+        tag.className = "upcoming-tag";
+        tag.textContent = "預估";
+        meta.append(" ", tag);
+      }
+
+      card.append(head, title, meta);
+      upcomingEl.appendChild(card);
+    }
+    upcomingEl.hidden = !upcomingEl.childElementCount;
   }
 
   // 只改按鈕裡的文字 span，保留 SVG 圖示

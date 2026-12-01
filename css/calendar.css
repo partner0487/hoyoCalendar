@@ -40,6 +40,99 @@ body {
   gap: 15px;
 }
 
+/* ─── 「即將到來」倒數卡片 ─── */
+.upcoming {
+  max-width: 1000px;
+  margin: 0 auto 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.upcoming[hidden] {
+  display: none;
+}
+
+.upcoming-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-left: 4px solid var(--game-color);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  font: inherit;
+  color: #2b2a27;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.upcoming-card:hover {
+  transform: translateY(-2px);
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.upcoming-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.upcoming-head img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.upcoming-game {
+  font-weight: bold;
+  font-size: 14px;
+  color: var(--game-color);
+}
+
+.upcoming-count {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+  color: #5f5e58;
+}
+
+/* 今天、明天的活動用遊戲色強調 */
+.upcoming-count.is-soon {
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--game-color);
+  color: #fff;
+}
+
+.upcoming-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.upcoming-date {
+  font-size: 12px;
+  color: #6b6a64;
+}
+
+.upcoming-tag {
+  padding: 0 6px;
+  border: 1px dashed currentColor;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
 /* 已過去的活動淡化，視線集中在之後的活動；滑過時恢復 */
 .fc-event-past {
   opacity: 0.5;
@@ -289,6 +382,25 @@ body {
 
   .fc .fc-toolbar-title {
     font-size: 1.2rem;
+  }
+
+  /* 倒數卡片排成一行，左右滑動 */
+  .upcoming {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 8px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .upcoming::-webkit-scrollbar {
+    display: none;
+  }
+
+  .upcoming-card {
+    flex: 0 0 72%;
+    scroll-snap-align: start;
   }
 
   #site-footer {
