@@ -163,6 +163,12 @@
   color: #8a5a00;
 }
 
+/* 已複製網址後的提示改成綠色 */
+.sub-hint.is-done {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
 .sub-btn {
   display: flex;
   justify-content: center;
