@@ -24,8 +24,9 @@ function openSubscribeModal() {
   const games = selectedGames();
   const httpsUrl = feedUrl(games);
   const webcalUrl = httpsUrl.replace(/^https?:/, "webcal:");
-  // Google 的快速加入連結（?cid=）不接受 https 的 .ics 網址，會直接顯示「無法新增日曆」；
-  // 改成開啟 Google 日曆的「加入日曆網址」頁面，並先把網址複製好讓使用者貼上
+  // Google 一鍵加入：cid 要給 webcal:// 網址（給 https:// 會直接顯示「無法新增日曆」）
+  const googleOneClick = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcalUrl);
+  // 備用：Google 日曆的「加入日曆網址」頁面，讓使用者自己貼上網址
   const googleAddByUrl = "https://calendar.google.com/calendar/u/0/r/settings/addbyurl";
 
   const close = () => {
@@ -60,15 +61,22 @@ function openSubscribeModal() {
       setTimeout(() => (copyBtn.textContent = "複製連結"), 2000);
     });
 
-    const googleHint = el("p", {
-      className: "sub-hint",
-      textContent:
-        "Google 日曆：按下後會複製網址並開啟「加入日曆網址」頁面，貼上網址再按「新增日曆」即可。" +
-        "請用電腦操作（手機 App 不支援用網址訂閱），加入後手機 App 會自動同步。",
+    const googleHint = el("p", { className: "sub-hint" }, [
+      "Google 日曆請用電腦操作（手機 App 不支援用網址訂閱），加入後手機 App 會自動同步。",
+    ]);
+
+    const googleBtn = el("a", {
+      className: "sub-btn sub-google",
+      href: googleOneClick,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      textContent: "加入 Google 日曆",
     });
 
-    const googleBtn = el("button", { type: "button", className: "sub-btn sub-google", textContent: "加入 Google 日曆" });
-    googleBtn.addEventListener("click", () => {
+    // 一鍵加入失敗時的備用方式：複製網址並開啟「加入日曆網址」頁面
+    const fallbackLink = el("button", { type: "button", className: "sub-fallback", textContent: "加不進去？改用貼上網址的方式" });
+    googleHint.append(" ", fallbackLink);
+    fallbackLink.addEventListener("click", () => {
       // 先發出複製（此時頁面還有焦點），再同步開新分頁，避免被瀏覽器當成彈出視窗擋掉
       const copied = navigator.clipboard?.writeText(httpsUrl) ?? Promise.reject();
       window.open(googleAddByUrl, "_blank", "noopener");

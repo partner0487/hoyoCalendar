@@ -163,6 +163,17 @@
   color: #8a5a00;
 }
 
+/* 「加不進去？」備用方式：看起來像文字連結的按鈕 */
+.sub-fallback {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #1a73e8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* 已複製網址後的提示改成綠色 */
 .sub-hint.is-done {
   color: #2e7d32;
