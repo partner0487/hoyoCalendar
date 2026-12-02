@@ -124,6 +124,40 @@ def parse_single_page(soup, headers):
                 
     return results
 
+SECOND_HALF_DAYS = 21  # 下半卡池在版本開始後第 21 天（例如 1.5 版本 11/11 → 12/02）
+
+
+def get_nte_second_half_events(events):
+    """替每個版本補上下半卡池。
+
+    官方常會在下半池當天發「新角色」卡池公告（例如 1.4 版本 9/30 → 明音凜 10/21），
+    那天附近已經有公告的就不重複加；沒有公告的（例如 1.3、還沒公告的 1.5）才補上。
+    """
+    banner_dates = [
+        datetime.strptime(e["dates"], "%Y-%m-%d")
+        for e in events
+        if e.get("type") != "version" and "卡池" in e.get("title", "")
+    ]
+
+    results = []
+    for e in events:
+        if e.get("type") != "version":
+            continue
+        version = re.search(r"(\d+\.\d+)版本", e["title"])
+        if not version:
+            continue
+        second_half = datetime.strptime(e["dates"], "%Y-%m-%d") + timedelta(days=SECOND_HALF_DAYS)
+        if any(abs((d - second_half).days) <= 3 for d in banner_dates):
+            continue
+        results.append({
+            "game": "異環",
+            "title": f"{version.group(1)}版本 下半卡池",
+            "dates": second_half.strftime("%Y-%m-%d"),
+            "image": None,
+        })
+    return results
+
+
 def fetch_nte():
     """
     異環資料獲取主入口：爬取前 MAX_PAGES 頁並結合軌外之境日程
@@ -188,6 +222,8 @@ def fetch_nte():
 
     with ThreadPoolExecutor(max_workers=DETAIL_WORKERS) as pool:
         list(pool.map(fill_image, all_crawled_events))
+
+    all_crawled_events.extend(get_nte_second_half_events(all_crawled_events))
 
     # 獲取軌外之境副本更新日期
     orbital_events = get_nte_orbital_events()
