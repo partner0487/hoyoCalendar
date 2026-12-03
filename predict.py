@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 
 VERSION_CYCLE_DAYS = 42
 PREVIEW_DAYS_BEFORE = 12
+PREVIEW_MATCH_DAYS = 10  # 真實前瞻與預估相差幾天內，視為同一場
 
 
 def _version_number(title):
@@ -55,17 +56,30 @@ def predict_events(events, today=None):
         if e["game"] not in latest or date > latest[e["game"]][0]:
             latest[e["game"]] = (date, e["title"])
 
+    # 官方已公告的前瞻（type == "preview"），附近就不再放預估的
+    real_previews = [
+        (e["game"], datetime.strptime(e["dates"], "%Y-%m-%d"))
+        for e in events
+        if e.get("type") == "preview"
+    ]
+
+    def has_real_preview(game, date):
+        return any(g == game and abs((d - date).days) <= PREVIEW_MATCH_DAYS for g, d in real_previews)
+
     predicted = []
     for game, (date, title) in latest.items():
         version = _version_number(title)
 
         # 最新版本還沒到更新日（官方提早公告）時，它的前瞻也還有參考價值
-        if date >= today:
-            predicted.append(_event(game, f"{_label(version)}前瞻", date - timedelta(days=PREVIEW_DAYS_BEFORE)))
+        preview_date = date - timedelta(days=PREVIEW_DAYS_BEFORE)
+        if date >= today and not has_real_preview(game, preview_date):
+            predicted.append(_event(game, f"{_label(version)}前瞻", preview_date))
 
         next_date = date + timedelta(days=VERSION_CYCLE_DAYS)
         next_label = _next_version_label(version)
-        predicted.append(_event(game, f"{next_label}前瞻", next_date - timedelta(days=PREVIEW_DAYS_BEFORE)))
+        next_preview = next_date - timedelta(days=PREVIEW_DAYS_BEFORE)
+        if not has_real_preview(game, next_preview):
+            predicted.append(_event(game, f"{next_label}前瞻", next_preview))
         next_event = _event(game, f"{next_label}更新", next_date)
         next_event["type"] = "version"
         predicted.append(next_event)

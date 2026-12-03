@@ -98,7 +98,50 @@ def fetch_genshin():
                     "image": None
                 })
 
+    all_matches.extend(fetch_genshin_previews(url))
     return all_matches
+
+
+NEWS_CHANNEL = 396  # 「新聞」分類，版本前瞻的「特別節目預告」發在這裡
+PREVIEW_TITLE = re.compile(r"(.+?)版本特別節目預告")
+PREVIEW_DATE = re.compile(r"將於(\d{4})/(\d{1,2})/(\d{1,2})")
+
+
+def fetch_genshin_previews(url):
+    """官方會在前瞻直播前幾天發「X.X版本特別節目預告」，抓到就用真實日期（取代 predict.py 的預估）。"""
+    params = {"iAppId": 32, "iChanId": NEWS_CHANNEL, "iPageSize": 15, "iPage": 1, "sLangKey": "zh-tw"}
+    try:
+        posts = requests.get(url, params=params, timeout=10).json().get("data", {}).get("list", []) or []
+    except Exception as e:
+        print(f"Genshin 前瞻公告抓取失敗：{e}")
+        return []
+
+    results = []
+    for post in posts:
+        title_match = PREVIEW_TITLE.search(post.get("sTitle") or "")
+        if not title_match:
+            continue
+        text = BeautifulSoup(post.get("sContent") or "", "html.parser").get_text()
+        date_match = PREVIEW_DATE.search(text)
+        if not date_match:
+            continue
+        try:
+            dt = datetime(*map(int, date_match.groups()))
+        except ValueError:
+            continue
+        try:
+            img_url = json.loads(post.get("sExt") or "{}").get("banner", [{}])[0].get("url")
+        except (ValueError, TypeError, AttributeError, IndexError):
+            img_url = None
+        results.append({
+            "game": "原神",
+            "title": f"{title_match.group(1).strip()}版本前瞻",
+            "dates": dt.strftime("%Y-%m-%d"),
+            "image": img_url,
+            "type": "preview",  # predict.py 看到真實前瞻就不再加預估的
+        })
+    return results
+
 
 if __name__ == "__main__":
     print(fetch_genshin())
