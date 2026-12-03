@@ -133,13 +133,13 @@ body {
   font-size: 11px;
 }
 
-/* 已過去的活動淡化，視線集中在之後的活動；滑過時恢復 */
-.fc-event-past {
+/* 已結束的活動（下一次同類活動已開始）淡化，視線集中在進行中與之後的活動；滑過時恢復 */
+.is-ended {
   opacity: 0.5;
   transition: opacity 0.2s ease;
 }
 
-.fc-event-past:hover {
+.is-ended:hover {
   opacity: 1;
 }
 

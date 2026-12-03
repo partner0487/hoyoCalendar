@@ -182,8 +182,50 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keydown", onKey);
   }
 
+  // ─── 活動什麼時候「結束」：到下一次同類活動開始為止（例如深境螺旋到下次深境螺旋） ───
+  const FALLBACK_DAYS = 42; // 找不到下一次時，最多維持一個版本的長度
+
+  function eventKind(e) {
+    if (e.title.includes("前瞻")) return "preview";
+    // 卡池（下半池、異環的版本卡池與新角色卡池）：換下一個卡池或下個版本更新時結束
+    if (e.title.includes("下半") || e.title.includes("卡池")) return "banner";
+    if (e.type === "version") return "version";
+    // 副本類：「混沌回憶•來生泅渡」→「混沌回憶」、「深境螺旋 更新」→「深境螺旋」
+    return "dungeon:" + e.title.split(/[•·]/)[0].replace(/\s*更新.*$/, "").trim();
+  }
+
+  // 回傳 Set：已經結束（下一次同類活動已開始）的活動
+  function findEndedEvents(events) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // 每款遊戲、每種「下一次」的開始日期（排序後用來找下一次）
+    const starts = {};
+    const add = (key, date) => (starts[key] ||= []).push(date);
+    events.forEach((e) => {
+      if (e.dates) add(`${e.game}|${eventKind(e)}`, parseLocalDate(e.dates));
+    });
+
+    const ended = new Set();
+    events.forEach((e) => {
+      if (!e.dates) return;
+      const start = parseLocalDate(e.dates);
+      const kind = eventKind(e);
+      // 卡池類：下一個卡池或下個版本更新，哪個先到就在那天結束；其他到下一次同類活動
+      const candidates = kind === "banner"
+        ? [...(starts[`${e.game}|banner`] || []), ...(starts[`${e.game}|version`] || [])]
+        : starts[`${e.game}|${kind}`] || [];
+      const later = candidates.filter((d) => d > start);
+      const next = later.length ? new Date(Math.min(...later)) : null;
+      const end = next || new Date(start.getTime() + FALLBACK_DAYS * 86400000);
+      if (end <= today) ended.add(e);
+    });
+    return ended;
+  }
+
   function renderEvents(events) {
     calendar.removeAllEvents();
+    const ended = findEndedEvents(events);
 
     events
       .filter((e) => selectedGames.has(e.game))
@@ -193,7 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
           title: e.title,
           start: e.dates,
           color: gameColors[e.game] || "#2196F3",
-          classNames: [e.image && "has-image", e.estimated && "is-estimated"].filter(Boolean),
+          classNames: [e.image && "has-image", e.estimated && "is-estimated", ended.has(e) && "is-ended"].filter(Boolean),
           extendedProps: {
             game: e.game,
             image: e.image,
