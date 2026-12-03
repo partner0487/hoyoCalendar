@@ -123,7 +123,46 @@ def fetch_starrail():
                 "image": None
             })
 
+    all_matches.extend(fetch_starrail_previews(url))
     return all_matches
+
+
+NEWS_CHANNEL = 248  # 「新聞」分類，「X.X版本預告」在前瞻直播當天發
+PREVIEW_TITLE = re.compile(r"(\d+\.\d+)版本預告")
+
+
+def fetch_starrail_previews(url):
+    """鐵道的前瞻公告在直播當天發，發文日期就是前瞻日（取代 predict.py 的預估）。"""
+    # 每版本約 10 則新聞，30 則約涵蓋最近 3 個版本
+    params = {"iChanId": NEWS_CHANNEL, "iPageSize": 30, "iPage": 1, "sLangKey": "zh-tw", "isPreview": 0}
+    try:
+        posts = requests.get(url, params=params, timeout=10).json().get("data", {}).get("list", []) or []
+    except Exception as e:
+        print(f"HSR 前瞻公告抓取失敗：{e}")
+        return []
+
+    results = []
+    for post in posts:
+        title_match = PREVIEW_TITLE.search(post.get("sTitle") or "")
+        if not title_match:
+            continue
+        try:
+            dt = datetime.strptime((post.get("dtStartTime") or "")[:10], "%Y-%m-%d")
+        except ValueError:
+            continue
+        try:
+            img_url = json.loads(post.get("sExt") or "{}").get("news-poster", [{}])[0].get("url")
+        except (ValueError, TypeError, AttributeError, IndexError):
+            img_url = None
+        results.append({
+            "game": "鐵道",
+            "title": f"{title_match.group(1)}版本前瞻",
+            "dates": dt.strftime("%Y-%m-%d"),
+            "image": img_url,
+            "type": "preview",  # predict.py 看到真實前瞻就不再加預估的
+        })
+    return results
+
 
 if __name__ == "__main__":
     import pprint
