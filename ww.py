@@ -96,6 +96,48 @@ def _fetch_version_post(post, headers):
         return []
 
 
+PREVIEW_TITLE = re.compile(r"版本前瞻\s*\|\s*(\d+\.\d+)版本")
+MAX_PREVIEWS = 3  # 只保留最近幾個版本的前瞻
+
+
+def _fetch_first_image(article_id, headers):
+    """詳細頁內文的第一張圖（清單裡的內文被截斷，沒有圖）；失敗回傳 None，不影響日期。"""
+    try:
+        det = requests.get(f"{WW_BASE}/article/{article_id}.json", headers=headers, timeout=10).json()
+        img_tag = BeautifulSoup(det.get("articleContent") or "", "html.parser").find("img")
+        return img_tag.get("src") if img_tag else None
+    except Exception:
+        return None
+
+
+def get_ww_preview_events(posts, headers):
+    """「《鳴潮》版本前瞻 | X.X版本…」在前瞻直播當天發，發文時間就是前瞻日（取代 predict.py 的預估）。"""
+    results, article_ids = [], []
+    for post in sorted(posts, key=lambda p: p.get("startTime") or "", reverse=True):
+        title_match = PREVIEW_TITLE.search(post.get("articleTitle") or "")
+        if not title_match:
+            continue
+        try:
+            dt = datetime.strptime((post.get("startTime") or "")[:10], "%Y-%m-%d")
+        except ValueError:
+            continue
+        results.append({
+            "game": "鳴潮",
+            "title": f"{title_match.group(1)}版本前瞻",
+            "dates": dt.strftime("%Y-%m-%d"),
+            "image": None,
+            "type": "preview",  # predict.py 看到真實前瞻就不再加預估的
+        })
+        article_ids.append(post["articleId"])
+        if len(results) >= MAX_PREVIEWS:
+            break
+
+    with ThreadPoolExecutor(max_workers=DETAIL_WORKERS) as pool:
+        for event, img in zip(results, pool.map(lambda i: _fetch_first_image(i, headers), article_ids)):
+            event["image"] = img
+    return results
+
+
 def fetch_ww(target_count=7):
     url_list = f"{WW_BASE}/ArticleMenu.json"
 
@@ -127,6 +169,7 @@ def fetch_ww(target_count=7):
         per_post = list(pool.map(lambda p: _fetch_version_post(p, headers), filtered))
 
     results = [event for events in per_post for event in events]
+    results.extend(get_ww_preview_events(posts, headers))
 
     periodic_events = get_ww_periodic_events()
     results.extend(periodic_events)
