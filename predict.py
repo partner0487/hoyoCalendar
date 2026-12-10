@@ -12,6 +12,8 @@ from datetime import datetime, timedelta
 
 VERSION_CYCLE_DAYS = 42
 PREVIEW_DAYS_BEFORE = 12
+# 個別遊戲的前瞻提前天數：異環台服比國際服晚更新，前瞻在台服更新前 14 天（例如 1.6 版本 12/23 → 前瞻 12/09）
+PREVIEW_DAYS_BEFORE_BY_GAME = {"異環": 14}
 PREVIEW_MATCH_DAYS = 10  # 真實前瞻與預估相差幾天內，視為同一場
 
 
@@ -69,15 +71,16 @@ def predict_events(events, today=None):
     predicted = []
     for game, (date, title) in latest.items():
         version = _version_number(title)
+        preview_before = timedelta(days=PREVIEW_DAYS_BEFORE_BY_GAME.get(game, PREVIEW_DAYS_BEFORE))
 
         # 最新版本還沒到更新日（官方提早公告）時，它的前瞻也還有參考價值
-        preview_date = date - timedelta(days=PREVIEW_DAYS_BEFORE)
+        preview_date = date - preview_before
         if date >= today and not has_real_preview(game, preview_date):
             predicted.append(_event(game, f"{_label(version)}前瞻", preview_date))
 
         next_date = date + timedelta(days=VERSION_CYCLE_DAYS)
         next_label = _next_version_label(version)
-        next_preview = next_date - timedelta(days=PREVIEW_DAYS_BEFORE)
+        next_preview = next_date - preview_before
         if not has_real_preview(game, next_preview):
             predicted.append(_event(game, f"{next_label}前瞻", next_preview))
         next_event = _event(game, f"{next_label}更新", next_date)

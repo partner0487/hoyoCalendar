@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 
 DETAIL_WORKERS = 4  # 同時抓詳細頁的數量，不要開太多以免被官網擋
+PERIODIC_HISTORY_DAYS = 84  # 逆境深塔、冥歌海墟往前保留 3 期（每期 28 天），和其他遊戲的歷史長度差不多
 
 # 用海外 CDN（hw-media-cdn）的繁體中文版。原本的簡體版放在中國大陸 CDN，
 # 從 Vercel 連線時快時慢、常常超過 8 秒被略過，導致網站上鳴潮整個消失
@@ -23,7 +24,8 @@ def get_ww_periodic_events():
     for config in periodic_configs:
         current_pointer = config["base_date"]
         while current_pointer <= end_limit:
-            if current_pointer >= today:
+            # 保留最近幾期：進行中的那一期（開始日在今天之前）也要顯示，不能只留今天之後的
+            if current_pointer >= today - timedelta(days=PERIODIC_HISTORY_DAYS):
                 periodic_events.append({
                     "game": "鳴潮",
                     "title": config["title"],
