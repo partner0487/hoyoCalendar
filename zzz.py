@@ -1,4 +1,4 @@
-"""《絕區零》：從官網「公告」與「新聞」分類抓版本更新、限時頻道（卡池）、危局強襲戰與版本前瞻。"""
+"""《絕區零》：從官網「公告」與「新聞」分類抓版本更新、限時頻道（卡池）、危局強襲戰、式輿防衛戰與版本前瞻。"""
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -12,7 +12,8 @@ NOTICE_CHANNEL = 296  # 「公告」：版本更新公告、限時頻道
 NEWS_CHANNEL = 295    # 「新聞」：前瞻特別節目預告
 NOTICE_PAGE_SIZE = 60  # 每個版本約 20 則公告，60 則約涵蓋最近 3 個版本
 NEWS_PAGE_SIZE = 100  # 新聞發文多，100 則約涵蓋最近 3 個版本的前瞻
-ENDGAME_CYCLE_DAYS = 14  # 危局強襲戰每期 14 天，一個版本 3 期
+ENDGAME_CYCLE_DAYS = 14  # 危局強襲戰、式輿防衛戰每期 14 天
+ENDGAME_PERIODS = 3      # 一個版本（42 天）3 期
 
 VERSION_TITLE = re.compile(r"(\d+\.\d+)版本「([^」]+)」更新公告")
 VERSION_DATE = re.compile(r"【更新開始時間】\s*(\d{4}/\d{1,2}/\d{1,2})")
@@ -73,13 +74,21 @@ def parse_versions(posts):
         version_dates[version] = version_date
         events.append(_event(f"{version}版本「{name}」更新", version_date, _banner_image(post), type="version"))
 
-        # 危局強襲戰：第一期在版本更新當天（有些公告會另外寫日期），之後每 14 天一期
+        # 高難玩法：都從版本更新當天開始、每 14 天一期；同一天更新的合併成一筆
+        endgame = {}  # 日期 → 當天更新的玩法
+        # 式輿防衛戰：公告沒寫日期
+        if "式輿防衛戰" in text:
+            for i in range(ENDGAME_PERIODS):
+                endgame.setdefault(version_date + timedelta(days=ENDGAME_CYCLE_DAYS * i), []).append("式輿防衛戰")
+        # 危局強襲戰：有些公告會另外寫第一期日期
         assault = ASSAULT_DATE.search(text)
         first = _date(assault.group(1)) if assault else (version_date if "危局強襲戰" in text else None)
         if first:
-            periods = len(set(ASSAULT_PERIOD.findall(text))) or 3
+            periods = len(set(ASSAULT_PERIOD.findall(text))) or ENDGAME_PERIODS
             for i in range(periods):
-                events.append(_event("危局強襲戰 更新", first + timedelta(days=ENDGAME_CYCLE_DAYS * i)))
+                endgame.setdefault(first + timedelta(days=ENDGAME_CYCLE_DAYS * i), []).append("危局強襲戰")
+        for date, names in endgame.items():
+            events.append(_event("、".join(names) + " 更新", date))
     return events, version_dates
 
 
