@@ -29,7 +29,6 @@ function loadCachedEvents() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const calendarEl = document.getElementById("calendar");
-  const loadingScreen = document.getElementById("loadingScreen");
   const updateBtn = document.getElementById("updateBtn");
 
   const allGames = [...document.querySelectorAll("#gameFilter input")].map((cb) => cb.value);
@@ -351,33 +350,40 @@ document.addEventListener("DOMContentLoaded", () => {
   // 只改按鈕裡的文字 span，保留 SVG 圖示
   const updateText = document.getElementById("updateText");
 
-  // ─── 載入動畫：超過一小段時間還沒載完才顯示，影片也到那時才下載 ───
-  const loadingVideo = document.getElementById("loadingVideo");
-  const LOADING_SHOW_DELAY_MS = 400; // 很快就載完時不顯示，避免動畫閃一下就消失
-  let loadingTimer = null;
+  // ─── 右下角的黑色小通知 ───
+  const loadingToast = document.getElementById("loadingToast");
+  const toastText = document.getElementById("toastText");
+  const TOAST_DELAY_MS = 400; // 背景自動更新很快就載完時不顯示，避免通知閃一下就消失
+  let toastTimer = null;
 
-  function showLoading() {
-    clearTimeout(loadingTimer);
-    loadingTimer = setTimeout(() => {
-      if (!loadingVideo.src) loadingVideo.src = loadingVideo.dataset.src;
-      loadingScreen.hidden = false;
-      loadingVideo.play().catch(() => {}); // 自動播放被擋時只顯示文字
-    }, LOADING_SHOW_DELAY_MS);
+  // state："loading" 轉圈圈、"done" 打勾、"error" 驚嘆號；完成或失敗的通知幾秒後自動消失
+  function showToast(text, state, delay = 0) {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastText.textContent = text;
+      loadingToast.classList.toggle("is-done", state === "done");
+      loadingToast.classList.toggle("is-error", state === "error");
+      loadingToast.hidden = false;
+      if (state !== "loading") {
+        toastTimer = setTimeout(() => (loadingToast.hidden = true), state === "error" ? 3000 : 1500);
+      }
+    }, delay);
   }
 
-  function hideLoading() {
-    clearTimeout(loadingTimer);
-    loadingScreen.hidden = true;
-    loadingVideo.pause();
+  function hideToast() {
+    clearTimeout(toastTimer);
+    loadingToast.hidden = true;
   }
 
-  async function loadCalendarData(url) {
-    showLoading();
+  // manual：使用者按「更新資料」時立刻顯示通知，完成後也告訴他已更新
+  async function loadCalendarData(url, { manual = false } = {}) {
+    showToast("正在更新資料…", "loading", manual ? 0 : TOAST_DELAY_MS);
     updateBtn.disabled = true;
     updateBtn.classList.add("is-loading");
     updateText.textContent = "更新中...";
 
     let events = [];
+    let failed = false;
 
     try {
       const res = await fetch(url);
@@ -391,8 +397,8 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) {
       console.error("抓取失敗，使用本地資料 fallback:", e);
       events = loadCachedEvents();
+      failed = true;
     } finally {
-      hideLoading();
       updateBtn.disabled = false;
       updateBtn.classList.remove("is-loading");
       updateText.textContent = "更新資料";
@@ -400,50 +406,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderEvents(events);
 
-    // ─── 💡 核心新增：優雅解鎖序幕遮罩 ───
-    const initOverlay = document.getElementById("initOverlay");
-    if (initOverlay) {
-      setTimeout(() => {
-        // 往上滑動並淡出，營造極佳的拉開序幕效果
-        initOverlay.style.transform = "translateY(-100%)";
-        initOverlay.style.opacity = "0";
-
-        // 動畫結束後完全拔除 DOM，釋放記憶體且不影響任何點擊
-        setTimeout(() => {
-          initOverlay.remove();
-        }, 600); // 600ms 對應 transition 的 0.6s
-      }, 200); // 給日曆 200 毫秒完成最後的排版快照
-    }
+    if (failed) showToast(events.length ? "更新失敗，先顯示上次載入的資料" : "更新失敗，請稍後再試", "error");
+    else if (manual) showToast("資料已更新", "done");
+    else hideToast();
   }
 
+  // ─── 開啟網站時的初始化畫面：小動畫至少播完一輪，資料也準備好後才往上滑開 ───
+  const initOverlay = document.getElementById("initOverlay");
+  const initVideo = document.getElementById("initVideo");
+  const INTRO_LOOP_MS = 1600; // 小動畫一輪約 1.6 秒
+  const INTRO_MAX_WAIT_MS = 2500; // 影片載入太慢或被擋時，最多為了它等這麼久
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const introPlayed = new Promise((resolve) => {
+    if (reduceMotion) {
+      initVideo.pause();
+      return resolve();
+    }
+    setTimeout(resolve, INTRO_MAX_WAIT_MS);
+    initVideo.addEventListener("playing", () => setTimeout(resolve, INTRO_LOOP_MS), { once: true });
+    initVideo.addEventListener("error", resolve, { once: true });
+  });
+
+  let overlayDismissed = false;
   function dismissInitOverlay() {
-    const initOverlay = document.getElementById("initOverlay");
-    if (initOverlay) {
-      // 往上滑動並淡出
-      initOverlay.style.transform = "translateY(-100%)";
-      initOverlay.style.opacity = "0";
-
-      // 動畫結束後完全拔除 DOM
-      setTimeout(() => {
-        initOverlay.remove();
-      }, 600); // 600ms 對應 transition 的 0.6s
-    }
+    if (overlayDismissed) return;
+    overlayDismissed = true;
+    initOverlay.classList.add("is-leaving"); // 往上滑動並淡出
+    // 動畫結束後拔除，不影響任何點擊，影片也停止
+    setTimeout(() => {
+      initVideo.pause();
+      initOverlay.remove();
+    }, 600); // 對應 CSS transition 的 0.6s
   }
+  initOverlay.addEventListener("click", dismissInitOverlay); // 點一下可以略過
 
-  // 1. 先讀取本地快取
+  // 1. 先讀取本地快取，日曆馬上畫好
   const saved = loadCachedEvents();
-  if (saved.length) {
-    renderEvents(saved);
-
-    // 🎯 重點：既然本地有快取，日曆已經畫好了，立刻拉開序幕！使用者體感延遲直接歸零！
-    dismissInitOverlay();
-  }
+  if (saved.length) renderEvents(saved);
 
   // 2. 隨後在背景抓取最新資料，更新 localStorage 並重繪日曆
-  loadCalendarData("/api/update");
+  const firstLoad = loadCalendarData("/api/update");
+
+  // 3. 有快取時小動畫播完一輪就拉開；第一次來的人還要等資料載完（多給日曆 200 毫秒完成排版）
+  Promise.all([introPlayed, saved.length ? null : firstLoad.then(() => new Promise((r) => setTimeout(r, 200)))])
+    .then(dismissInitOverlay);
 
   // 更新按鈕事件
-  updateBtn.addEventListener("click", () => loadCalendarData("/api/update"));
+  updateBtn.addEventListener("click", () => loadCalendarData("/api/update", { manual: true }));
 
   // 遊戲過濾器事件
   document.querySelectorAll("#gameFilter input").forEach((checkbox) => {
