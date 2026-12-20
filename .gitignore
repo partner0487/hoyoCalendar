@@ -15,5 +15,5 @@ venv/
 # 編輯器設定
 .vscode/
 
-# main.py 在本機產生的資料快照（網站改用 /api/update，不需要追蹤）
+# python -m backend.main 在本機產生的資料快照（網站改用 /api/update，不需要追蹤）
 events.json

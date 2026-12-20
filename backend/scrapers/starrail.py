@@ -1,11 +1,18 @@
-import requests
+"""《崩壞：星穹鐵道》：從官網「公告」的版本更新說明抓版本更新、下半池與副本；從「新聞」抓版本前瞻。"""
 import re
-import json
 from datetime import datetime, timedelta
-from bs4 import BeautifulSoup
 
+from .hoyoverse import get_posts, post_date, post_image, post_text
+
+APP_KEY = "113fe6d3b4514cdd"
+ARTICLE_URL = "https://hsr.hoyoverse.com/zh-tw/news/{}"  # 來源公告，點大圖時開啟
+NOTICE_CHANNEL = 250  # 「公告」：版本更新說明
+NEWS_CHANNEL = 248    # 「新聞」：「X.X版本預告」在前瞻直播當天發
+NOTICE_PAGE_SIZE = 20  # 頻道裡也有抽卡機率、服裝等公告，抓多一點避免版本更新說明被擠到第 2 頁
+NEWS_PAGE_SIZE = 30    # 每版本約 10 則新聞，30 則約涵蓋最近 3 個版本
 MAX_VERSIONS = 3  # 只保留最新幾個版本的更新說明
-DUNGEON_LINE =re.compile(r"(?:虛構敘事|混沌回憶|末日幻影)[•·][^\s」』，。、]+")
+DUNGEON_LINE = re.compile(r"(?:虛構敘事|混沌回憶|末日幻影)[•·][^\s」』，。、]+")
+PREVIEW_TITLE = re.compile(r"(\d+\.\d+)版本預告")
 
 
 def _parse_date(s):
@@ -18,64 +25,35 @@ def _parse_date(s):
 
 
 def fetch_starrail():
-    url = "https://sg-public-api-static.hoyoverse.com/content_v2_user/app/113fe6d3b4514cdd/getContentList"
-    params = {
-        # 頻道裡也有抽卡機率、服裝等公告，抓多一點避免版本更新說明被擠到第 2 頁
-        "iPageSize": 20,
-        "sLangKey": "zh-tw",
-        "isPreview": 0,
-        "iChanId": 250,
-        "iPage": 1
-    }
-
-    try:
-        data = requests.get(url, params=params, timeout=10).json()
-        posts = data.get("data", {}).get("list", [])
-    except Exception as e:
-        print(f"HSR API Error: {e}")
-        return []
+    posts = get_posts(APP_KEY, NOTICE_CHANNEL, NOTICE_PAGE_SIZE, "HSR")
 
     all_matches = []
     version_posts = 0
 
     for post in posts:
-        post_url = f"https://hsr.hoyoverse.com/zh-tw/news/{post.get('iInfoId')}"
+        post_url = ARTICLE_URL.format(post.get("iInfoId"))
         raw_title = post.get("sTitle") or ""
         if "版本更新說明" not in raw_title:
             continue
         if version_posts >= MAX_VERSIONS:
             break
         version_posts += 1
-        raw_content = post.get("sContent") or ""
-        if not raw_content:
+        if not post.get("sContent"):
             continue
 
-        # ✔ 抓圖片
-        img_url = None
-        try:
-            ext = json.loads(post.get("sExt", "{}"))
-            img_url = ext.get("news-poster", [{}])[0].get("url")
-        except (ValueError, TypeError, AttributeError, IndexError) as e:
-            print(f"HSR 圖片解析失敗（{raw_title}）：{e}")
-
+        img_url = post_image(post, "news-poster")
         clean_title = raw_title.replace("說明", "").strip()
-        
-        content_text = BeautifulSoup(
-            raw_content, "html.parser"
-        ).get_text(separator="\n")
+        content_text = post_text(post, "\n")
 
         # ===== 1. 版本更新與下半池 =====
         # 只取第一個「■更新時間」，避免同一篇公告重複產生版本 / 下半池事件
-        version_match = re.search(
-            r"■更新時間\s*(\d{4}/\d{2}/\d{2})",
-            content_text
-        )
+        version_match = re.search(r"■更新時間\s*(\d{4}/\d{2}/\d{2})", content_text)
         version_date = _parse_date(version_match.group(1)) if version_match else None
 
         if version_date:
             all_matches.append({
                 "game": "鐵道",
-                "url": post_url,  # 來源公告，點大圖時開啟
+                "url": post_url,
                 "title": clean_title,
                 "dates": version_date.strftime("%Y-%m-%d"),
                 "image": img_url,
@@ -84,13 +62,12 @@ def fetch_starrail():
 
             # 下半池：版本更新說明裡沒有寫下半池日期，只能用版本日 + 20 天推估
             second_half_date = version_date + timedelta(days=20)
-
             all_matches.append({
                 "game": "鐵道",
-                "url": post_url,  # 來源公告，點大圖時開啟
+                "url": post_url,
                 "title": clean_title.replace("更新", "").strip() + " 下半池",
                 "dates": second_half_date.strftime("%Y-%m-%d"),
-                "image": None
+                "image": None,
             })
 
         # ===== 2. 副本日期 =====
@@ -121,50 +98,30 @@ def fetch_starrail():
             handled_dungeons.add(name)
             all_matches.append({
                 "game": "鐵道",
-                "url": post_url,  # 來源公告，點大圖時開啟
+                "url": post_url,
                 "title": name,
                 "dates": dt.strftime("%Y-%m-%d"),
-                "image": None
+                "image": None,
             })
 
-    all_matches.extend(fetch_starrail_previews(url))
+    all_matches.extend(fetch_starrail_previews())
     return all_matches
 
 
-NEWS_CHANNEL = 248  # 「新聞」分類，「X.X版本預告」在前瞻直播當天發
-PREVIEW_TITLE = re.compile(r"(\d+\.\d+)版本預告")
-
-
-def fetch_starrail_previews(url):
+def fetch_starrail_previews():
     """鐵道的前瞻公告在直播當天發，發文日期就是前瞻日（取代 predict.py 的預估）。"""
-    # 每版本約 10 則新聞，30 則約涵蓋最近 3 個版本
-    params = {"iChanId": NEWS_CHANNEL, "iPageSize": 30, "iPage": 1, "sLangKey": "zh-tw", "isPreview": 0}
-    try:
-        posts = requests.get(url, params=params, timeout=10).json().get("data", {}).get("list", []) or []
-    except Exception as e:
-        print(f"HSR 前瞻公告抓取失敗：{e}")
-        return []
-
     results = []
-    for post in posts:
-        post_url = f"https://hsr.hoyoverse.com/zh-tw/news/{post.get('iInfoId')}"
+    for post in get_posts(APP_KEY, NEWS_CHANNEL, NEWS_PAGE_SIZE, "HSR 前瞻"):
         title_match = PREVIEW_TITLE.search(post.get("sTitle") or "")
-        if not title_match:
+        dt = post_date(post)
+        if not title_match or not dt:
             continue
-        try:
-            dt = datetime.strptime((post.get("dtStartTime") or "")[:10], "%Y-%m-%d")
-        except ValueError:
-            continue
-        try:
-            img_url = json.loads(post.get("sExt") or "{}").get("news-poster", [{}])[0].get("url")
-        except (ValueError, TypeError, AttributeError, IndexError):
-            img_url = None
         results.append({
             "game": "鐵道",
-            "url": post_url,  # 來源公告，點大圖時開啟
+            "url": ARTICLE_URL.format(post.get("iInfoId")),
             "title": f"{title_match.group(1)}版本前瞻",
             "dates": dt.strftime("%Y-%m-%d"),
-            "image": img_url,
+            "image": post_image(post, "news-poster"),
             "type": "preview",  # predict.py 看到真實前瞻就不再加預估的
         })
     return results

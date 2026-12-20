@@ -1,13 +1,11 @@
 """《絕區零》：從官網「公告」與「新聞」分類抓版本更新、限時頻道（卡池）與版本前瞻；危局強襲戰、式輿防衛戰依固定週期推算。"""
-import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
-import requests
-from bs4 import BeautifulSoup
+from .hoyoverse import get_posts, post_date, post_image, post_text
 
-API = "https://sg-public-api-static.hoyoverse.com/content_v2_user/app/3e9196a4b9274bd7/getContentList"
+APP_KEY = "3e9196a4b9274bd7"
 ARTICLE_URL = "https://zenless.hoyoverse.com/zh-tw/news/{}"  # 來源公告，點大圖時開啟
 NOTICE_CHANNEL = 296  # 「公告」：版本更新公告、限時頻道
 NEWS_CHANNEL = 295    # 「新聞」：前瞻特別節目預告
@@ -28,24 +26,12 @@ PREVIEW_TITLE = re.compile(r"(\d+\.\d+)版本「[^」]*」前瞻特別節目(預
 PREVIEW_DATE = re.compile(r"將於(\d{1,2})月(\d{1,2})日")
 
 
-def _get_posts(channel, size):
-    params = {"iChanId": channel, "iPageSize": size, "iPage": 1, "sLangKey": "zh-tw", "isPreview": 0}
-    try:
-        return requests.get(API, params=params, timeout=10).json().get("data", {}).get("list", []) or []
-    except Exception as e:
-        print(f"ZZZ 頻道 {channel} 抓取失敗：{e}")
-        return []
-
-
 def _text(post):
-    return BeautifulSoup(post.get("sContent") or "", "html.parser").get_text("\n")
+    return post_text(post, "\n")
 
 
 def _banner_image(post):
-    try:
-        return json.loads(post.get("sExt") or "{}").get("news-banner", [{}])[0].get("url")
-    except (ValueError, TypeError, AttributeError, IndexError):
-        return None
+    return post_image(post, "news-banner")
 
 
 def _date(s):
@@ -142,9 +128,8 @@ def parse_previews(posts):
         if not title:
             continue
         version, kind = title.groups()
-        try:
-            posted = datetime.strptime((post.get("dtStartTime") or "")[:10], "%Y-%m-%d")
-        except ValueError:
+        posted = post_date(post)
+        if not posted:
             continue
         if kind == "預告":
             m = PREVIEW_DATE.search(_text(post))
@@ -166,8 +151,8 @@ def parse_previews(posts):
 
 def fetch_zzz():
     with ThreadPoolExecutor(max_workers=2) as pool:
-        notices_future = pool.submit(_get_posts, NOTICE_CHANNEL, NOTICE_PAGE_SIZE)
-        news_future = pool.submit(_get_posts, NEWS_CHANNEL, NEWS_PAGE_SIZE)
+        notices_future = pool.submit(get_posts, APP_KEY, NOTICE_CHANNEL, NOTICE_PAGE_SIZE, "ZZZ")
+        news_future = pool.submit(get_posts, APP_KEY, NEWS_CHANNEL, NEWS_PAGE_SIZE, "ZZZ")
         notices, news = notices_future.result(), news_future.result()
 
     events, version_dates = parse_versions(notices)

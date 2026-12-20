@@ -2,7 +2,7 @@
 import json
 import traceback
 from http.server import BaseHTTPRequestHandler
-from main import fetch_all, timing_header
+from backend.main import fetch_all, timing_header
 
 # 讓 Vercel CDN 快取成功的結果 10 分鐘，期間內的請求不會再去爬官網；
 # 過期後的一天內先回舊資料、背景再更新。避免有人狂打 API 消耗額度或讓官網封鎖 Vercel IP。

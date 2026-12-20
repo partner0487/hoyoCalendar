@@ -1,12 +1,12 @@
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
-from genshin import fetch_genshin
-from starrail import fetch_starrail
-from ww import fetch_ww
-from nte import fetch_nte
-from zzz import fetch_zzz
-from predict import predict_events
+from .predict import predict_events
+from .scrapers.genshin import fetch_genshin
+from .scrapers.nte import fetch_nte
+from .scrapers.starrail import fetch_starrail
+from .scrapers.ww import fetch_ww
+from .scrapers.zzz import fetch_zzz
 
 
 # (顯示名稱, header 用的英文代號, 抓取函式)
@@ -37,7 +37,7 @@ def _safe_fetch(name, fetch):
 
 
 def fetch_all(deadline=FETCH_DEADLINE_SECONDS):
-    # 四個遊戲同時抓，總時間約等於最慢的那一個；超過 deadline 還沒完成的遊戲這次略過
+    # 五款遊戲同時抓，總時間約等於最慢的那一個；超過 deadline 還沒完成的遊戲這次略過
     pool = ThreadPoolExecutor(max_workers=len(FETCHERS))
     futures = [pool.submit(_safe_fetch, name, fetch) for name, _, fetch in FETCHERS]
     wait(futures, timeout=deadline)

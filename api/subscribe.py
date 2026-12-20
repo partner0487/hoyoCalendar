@@ -4,8 +4,8 @@ import traceback
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
-from feed import GAME_CODES, build_ics
-from main import fetch_all, timing_header
+from backend.feed import GAME_CODES, build_ics
+from backend.main import fetch_all, timing_header
 
 # 跟 /api/update 一樣讓 Vercel CDN 快取，日曆 App 定期抓取時不會每次都去爬官網
 CACHE_OK = "public, max-age=0, s-maxage=600, stale-while-revalidate=86400"

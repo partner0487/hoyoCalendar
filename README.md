@@ -61,7 +61,7 @@
 - **`/api/update`**：網站使用的活動資料（JSON）。
 - **`/calendar.ics`、`/calendar/<遊戲>.ics`**：iCalendar 訂閱檔，可用 `?games=原神,鐵道` 篩選遊戲。
 - **爬蟲**：`requests` + `BeautifulSoup4` 解析各遊戲官方公告；五款遊戲同時抓取，整體最多等 8 秒，某個官網卡住時只略過那款遊戲。
-- **推算**：`predict.py` 依最新版本推算下個版本與版本前瞻；已抓到官方前瞻公告的版本就不再推估。固定週期的玩法由各遊戲爬蟲從基準日推算。
+- **推算**：`backend/predict.py` 依最新版本推算下個版本與版本前瞻；已抓到官方前瞻公告的版本就不再推估。固定週期的玩法由各遊戲爬蟲從基準日推算。
 - **CDN 快取**：成功的回應會在 Vercel CDN 快取 10 分鐘，避免重複抓取官網。
 - **部署地區**：函式部署在新加坡（`sin1`），離各遊戲的資料來源都近。
 
@@ -76,13 +76,17 @@
 ├─ css/                    樣式
 ├─ sw.js                   Service Worker（離線、加到主畫面）
 ├─ manifest.webmanifest    App 名稱與圖示
-├─ api/
+├─ api/                    Vercel 函式入口
 │  ├─ update.py            /api/update
 │  └─ subscribe.py         /calendar.ics 訂閱檔
-├─ main.py                 同時抓取五款遊戲、合併結果
-├─ genshin.py / starrail.py / ww.py / nte.py / zzz.py   各遊戲爬蟲
-├─ predict.py              下個版本與版本前瞻推算
-├─ feed.py                 產生 iCalendar（.ics）
+├─ backend/
+│  ├─ main.py              同時抓取五款遊戲、合併結果
+│  ├─ predict.py           下個版本與版本前瞻推算
+│  ├─ feed.py              產生 iCalendar（.ics）
+│  └─ scrapers/            各遊戲爬蟲
+│     ├─ hoyoverse.py      原神、鐵道、絕區零共用的官網文章 API
+│     ├─ genshin.py / starrail.py / zzz.py
+│     └─ ww.py / nte.py
 └─ vercel.json             路由、部署地區、安全標頭
 ```
 
@@ -90,8 +94,8 @@
 
 ```bash
 pip install -r requirements.txt
-python main.py        # 抓取所有遊戲並輸出 events.json
-python starrail.py    # 單獨測試某款遊戲的爬蟲
+python -m backend.main                # 抓取所有遊戲並輸出 events.json
+python -m backend.scrapers.starrail   # 單獨測試某款遊戲的爬蟲
 ```
 
 ---
