@@ -260,8 +260,8 @@ body {
   justify-content: center;
   align-items: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.6);
-  cursor: pointer;
+  background: rgba(0, 0, 0, 0.8); /* 夠暗，標題與「前往官方公告」才看得清楚 */
+  cursor: zoom-out; /* 點旁邊空白關閉 */
 }
 
 .img-modal-box {
@@ -280,6 +280,33 @@ body {
   margin: 12px 0 0;
   color: #fff;
   font-size: 1rem;
+}
+
+/* 點大圖前往官方公告 */
+.img-modal-link {
+  display: inline-block;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.img-modal-link:hover {
+  transform: scale(1.01);
+}
+
+.img-modal-link img {
+  display: block;
+}
+
+.img-modal-hint {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: underline;
+}
+
+.img-modal-hint:hover {
+  color: #fff;
 }
 /* ─── 手機版排版 ─── */
 @media (max-width: 600px) {

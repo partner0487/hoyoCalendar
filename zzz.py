@@ -8,6 +8,7 @@ import requests
 from bs4 import BeautifulSoup
 
 API = "https://sg-public-api-static.hoyoverse.com/content_v2_user/app/3e9196a4b9274bd7/getContentList"
+ARTICLE_URL = "https://zenless.hoyoverse.com/zh-tw/news/{}"  # 來源公告，點大圖時開啟
 NOTICE_CHANNEL = 296  # 「公告」：版本更新公告、限時頻道
 NEWS_CHANNEL = 295    # 「新聞」：前瞻特別節目預告
 NOTICE_PAGE_SIZE = 60  # 每個版本約 20 則公告，60 則約涵蓋最近 3 個版本
@@ -53,8 +54,11 @@ def _date(s):
         return None
 
 
-def _event(title, date, image=None, **extra):
-    return {"game": "絕區零", "title": title, "dates": date.strftime("%Y-%m-%d"), "image": image, **extra}
+def _event(title, date, image=None, post=None, **extra):
+    event = {"game": "絕區零", "title": title, "dates": date.strftime("%Y-%m-%d"), "image": image, **extra}
+    if post and post.get("iInfoId"):
+        event["url"] = ARTICLE_URL.format(post["iInfoId"])
+    return event
 
 
 def parse_versions(posts):
@@ -72,7 +76,7 @@ def parse_versions(posts):
             continue
         version, name = title.groups()
         version_dates[version] = version_date
-        events.append(_event(f"{version}版本「{name}」更新", version_date, _banner_image(post), type="version"))
+        events.append(_event(f"{version}版本「{name}」更新", version_date, _banner_image(post), post, type="version"))
 
         # 高難玩法：都從版本更新當天開始、每 14 天一期；同一天更新的合併成一筆
         endgame = {}  # 日期 → 當天更新的玩法
@@ -88,7 +92,7 @@ def parse_versions(posts):
             for i in range(periods):
                 endgame.setdefault(first + timedelta(days=ENDGAME_CYCLE_DAYS * i), []).append("危局強襲戰")
         for date, names in endgame.items():
-            events.append(_event("、".join(names) + " 更新", date))
+            events.append(_event("、".join(names) + " 更新", date, post=post))
     return events, version_dates
 
 
@@ -127,7 +131,7 @@ def parse_banners(posts, version_dates, version_list):
 
         label = f"「{agents}」" if agents else " "
         prefix = f"{version}版本 下半" if half == "下期" else f"{version}版本"
-        events.append(_event(f"{prefix}{label}卡池".replace("  ", " "), date, _banner_image(post)))
+        events.append(_event(f"{prefix}{label}卡池".replace("  ", " "), date, _banner_image(post), post))
     return events
 
 
@@ -157,7 +161,7 @@ def parse_previews(posts):
         else:
             date = posted
         if version not in previews or kind != "預告":  # 兩篇都有時以直播當天的情報總覽為準
-            previews[version] = _event(f"{version}版本前瞻", date, _banner_image(post), type="preview")
+            previews[version] = _event(f"{version}版本前瞻", date, _banner_image(post), post, type="preview")
     return list(previews.values())
 
 

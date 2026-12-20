@@ -13,6 +13,10 @@ const GAME_FEEDS = {
   絕區零: { path: "/calendar/zzz.ics", icon: "/assets/zzz-64.webp", color: "#EF6C00" },
 };
 
+// 手機（Google 日曆在手機上只能開 App，無法用網址訂閱）
+const onPhone = /Android|iPhone|iPod|iPad/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPadOS 會偽裝成 Mac
+
 const toWebcal = (url) => url.replace(/^https?:/, "webcal:");
 // Google 一鍵加入：cid 要給 webcal:// 網址（給 https:// 會直接顯示「無法新增日曆」）
 const googleAddLink = (url) => "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(toWebcal(url));
@@ -83,12 +87,27 @@ function openSubscribeModal() {
       href: googleOneClick,
       target: "_blank",
       rel: "noopener noreferrer",
-      textContent: "加入 Google 日曆",
+      textContent: onPhone ? "加入 Google 日曆（請用電腦）" : "加入 Google 日曆",
     });
+
+    // 手機點 Google 連結會開啟 Google 日曆 App，App 不支援用網址訂閱，只會顯示「日曆不存在」，
+    // 所以改成直接說明要用電腦加入
+    const guardGoogleOnPhone = (link) => {
+      if (!onPhone) return;
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        googleHint.textContent =
+          "Google 日曆的手機 App 不支援用網址訂閱，在手機上加入會顯示「日曆不存在」。" +
+          "請用電腦開啟這個網站，按「加入 Google 日曆」；加入一次後，手機 App 就會自動同步。";
+        googleHint.classList.add("is-warn");
+        googleHint.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+    };
+    guardGoogleOnPhone(googleBtn);
 
     // 一鍵加入失敗時的備用方式：複製網址並開啟「加入日曆網址」頁面
     const fallbackLink = el("button", { type: "button", className: "sub-fallback", textContent: "加不進去？改用貼上網址的方式" });
-    googleHint.append(" ", fallbackLink);
+    if (!onPhone) googleHint.append(" ", fallbackLink); // 手機上「加入日曆網址」頁面一樣會跳到 App，不顯示
     fallbackLink.addEventListener("click", () => {
       // 先發出複製（此時頁面還有焦點），再同步開新分頁，避免被瀏覽器當成彈出視窗擋掉
       const copied = navigator.clipboard?.writeText(httpsUrl) ?? Promise.reject();
@@ -109,10 +128,12 @@ function openSubscribeModal() {
     const perGameRows = games.map((game) => {
       const feed = GAME_FEEDS[game];
       const url = new URL(feed.path, location.origin).href;
+      const googleMini = el("a", { className: "sub-mini sub-google", href: googleAddLink(url), target: "_blank", rel: "noopener noreferrer", textContent: "Google" });
+      guardGoogleOnPhone(googleMini);
       return el("div", { className: "sub-game-row" }, [
         el("img", { src: feed.icon, alt: "", width: 24, height: 24 }),
         el("span", { className: "sub-game-name", textContent: game }),
-        el("a", { className: "sub-mini sub-google", href: googleAddLink(url), target: "_blank", rel: "noopener noreferrer", textContent: "Google" }),
+        googleMini,
         el("a", { className: "sub-mini sub-apple", href: toWebcal(url), textContent: "Apple / Outlook" }),
       ]);
     });

@@ -89,9 +89,12 @@ def build_ics(events, games=None):
             continue
         end = start + timedelta(days=1)
 
+        source = e.get("url") if str(e.get("url") or "").startswith(("https://", "http://")) else None
         description = "由 Hoyo-Calendar 自動產生"
         if e.get("estimated"):
             description = "日期為推估，以官方公告為準。\n" + description
+        if source:
+            description = f"官方公告：{source}\n" + description
         description += f"\n{SITE_URL}"
 
         lines += [
@@ -103,8 +106,10 @@ def build_ics(events, games=None):
             f"SUMMARY:{_escape(e['game'] + ' ' + e['title'])}",
             f"DESCRIPTION:{_escape(description)}",
             "TRANSP:TRANSPARENT",  # 整天活動不要把行程標成「忙碌」
-            "END:VEVENT",
         ]
+        if source:
+            lines.append(f"URL:{source}")  # Apple 行事曆會顯示成可點的連結
+        lines.append("END:VEVENT")
 
     lines.append("END:VCALENDAR")
     return "\r\n".join(_fold(line) for line in lines) + "\r\n"

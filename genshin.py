@@ -31,6 +31,7 @@ def fetch_genshin():
     ]
 
     for post in posts:
+        post_url = f"https://genshin.hoyoverse.com/zh-tw/news/detail/{post.get('iInfoId')}"
         raw_title = post.get("sTitle") or ""
         raw_content = post.get("sContent") or ""
         if not raw_title or not raw_content:
@@ -59,6 +60,7 @@ def fetch_genshin():
                 continue
             all_matches.append({
                 "game": "原神",
+                "url": post_url,  # 來源公告，點大圖時開啟
                 "title": clean_title + " 更新",
                 "dates": version_date.strftime("%Y-%m-%d"),
                 "image": img_url,
@@ -70,6 +72,7 @@ def fetch_genshin():
             second_half_title = clean_title.replace("更新", "").strip() + " 下半池"
             all_matches.append({
                 "game": "原神",
+                "url": post_url,  # 來源公告，點大圖時開啟
                 "title": second_half_title,
                 "dates": second_half_date.strftime("%Y-%m-%d"),
                 "image": None
@@ -93,6 +96,7 @@ def fetch_genshin():
                     continue
                 all_matches.append({
                     "game": "原神",
+                    "url": post_url,  # 來源公告，點大圖時開啟
                     "title": title,
                     "dates": dt.strftime("%Y-%m-%d"),
                     "image": None
@@ -118,6 +122,7 @@ def fetch_genshin_previews(url):
 
     results = []
     for post in posts:
+        post_url = f"https://genshin.hoyoverse.com/zh-tw/news/detail/{post.get('iInfoId')}"
         title_match = PREVIEW_TITLE.search(post.get("sTitle") or "")
         if not title_match:
             continue
@@ -135,6 +140,7 @@ def fetch_genshin_previews(url):
             img_url = None
         results.append({
             "game": "原神",
+            "url": post_url,  # 來源公告，點大圖時開啟
             "title": f"{title_match.group(1).strip()}版本前瞻",
             "dates": dt.strftime("%Y-%m-%d"),
             "image": img_url,

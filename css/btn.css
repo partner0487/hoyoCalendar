@@ -227,6 +227,15 @@
   cursor: pointer;
 }
 
+/* 手機點 Google 按鈕時的說明 */
+.sub-hint.is-warn {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff3e0;
+  color: #b45309;
+  font-weight: 600;
+}
+
 /* 已複製網址後的提示改成綠色 */
 .sub-hint.is-done {
   color: #2e7d32;

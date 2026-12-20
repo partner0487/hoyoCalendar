@@ -39,6 +39,7 @@ def fetch_starrail():
     version_posts = 0
 
     for post in posts:
+        post_url = f"https://hsr.hoyoverse.com/zh-tw/news/{post.get('iInfoId')}"
         raw_title = post.get("sTitle") or ""
         if "版本更新說明" not in raw_title:
             continue
@@ -74,6 +75,7 @@ def fetch_starrail():
         if version_date:
             all_matches.append({
                 "game": "鐵道",
+                "url": post_url,  # 來源公告，點大圖時開啟
                 "title": clean_title,
                 "dates": version_date.strftime("%Y-%m-%d"),
                 "image": img_url,
@@ -85,6 +87,7 @@ def fetch_starrail():
 
             all_matches.append({
                 "game": "鐵道",
+                "url": post_url,  # 來源公告，點大圖時開啟
                 "title": clean_title.replace("更新", "").strip() + " 下半池",
                 "dates": second_half_date.strftime("%Y-%m-%d"),
                 "image": None
@@ -118,6 +121,7 @@ def fetch_starrail():
             handled_dungeons.add(name)
             all_matches.append({
                 "game": "鐵道",
+                "url": post_url,  # 來源公告，點大圖時開啟
                 "title": name,
                 "dates": dt.strftime("%Y-%m-%d"),
                 "image": None
@@ -143,6 +147,7 @@ def fetch_starrail_previews(url):
 
     results = []
     for post in posts:
+        post_url = f"https://hsr.hoyoverse.com/zh-tw/news/{post.get('iInfoId')}"
         title_match = PREVIEW_TITLE.search(post.get("sTitle") or "")
         if not title_match:
             continue
@@ -156,6 +161,7 @@ def fetch_starrail_previews(url):
             img_url = None
         results.append({
             "game": "鐵道",
+            "url": post_url,  # 來源公告，點大圖時開啟
             "title": f"{title_match.group(1)}版本前瞻",
             "dates": dt.strftime("%Y-%m-%d"),
             "image": img_url,

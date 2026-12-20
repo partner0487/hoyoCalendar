@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!imgUrl) return;
       removeTooltip(info.el);
       // 日曆上靠圖示分辨遊戲，說明則補上遊戲名稱
-      showImageModal(`${info.event.extendedProps.game} ${info.event.title}`, imgUrl);
+      showImageModal(`${info.event.extendedProps.game} ${info.event.title}`, imgUrl, info.event.extendedProps.url);
     },
     eventMouseEnter: function (info) {
       const imgUrl = info.event.extendedProps.image;
@@ -158,8 +158,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 點擊事件時顯示大圖（手機沒有 hover，只能靠點擊看圖）
-  function showImageModal(title, imgUrl) {
+  // 點擊事件時顯示大圖（手機沒有 hover，只能靠點擊看圖）；點大圖前往官方公告，點旁邊空白關閉
+  function showImageModal(title, imgUrl, sourceUrl) {
     const modal = document.createElement("div");
     modal.id = "imgModal";
 
@@ -173,7 +173,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const caption = document.createElement("p");
     caption.textContent = title; // 用 textContent，標題不會被當成 HTML
 
-    box.append(img, caption);
+    // 只接受 http(s) 網址，避免 javascript: 之類的連結
+    const safeUrl = /^https?:\/\//.test(sourceUrl || "") ? sourceUrl : null;
+    if (safeUrl) {
+      const link = document.createElement("a");
+      link.className = "img-modal-link";
+      link.href = safeUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.title = "前往官方公告";
+      link.appendChild(img);
+
+      const hint = document.createElement("a");
+      hint.className = "img-modal-hint";
+      hint.href = safeUrl;
+      hint.target = "_blank";
+      hint.rel = "noopener noreferrer";
+      hint.textContent = "點圖片前往官方公告 ↗";
+
+      box.append(link, caption, hint);
+    } else {
+      box.append(img, caption);
+    }
     modal.appendChild(box);
     document.body.appendChild(modal);
 
@@ -245,6 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
           extendedProps: {
             game: e.game,
             image: e.image,
+            url: e.url, // 官方公告網址，點大圖時開啟
           },
         });
       });

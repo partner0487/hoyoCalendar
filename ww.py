@@ -4,6 +4,7 @@ from bs4 import BeautifulSoup
 from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 
+ARTICLE_URL = "https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/{}"  # 來源公告，點大圖時開啟
 DETAIL_WORKERS = 4  # 同時抓詳細頁的數量，不要開太多以免被官網擋
 PERIODIC_HISTORY_DAYS = 84  # 逆境深塔、冥歌海墟往前保留 3 期（每期 28 天），和其他遊戲的歷史長度差不多
 
@@ -86,6 +87,7 @@ def _fetch_version_post(post, headers):
         return [
             {
                 "game": "鳴潮",
+                "url": ARTICLE_URL.format(post["articleId"]),
                 "title": version_title,
                 "dates": dt.strftime("%Y-%m-%d"),
                 "image": img_url,
@@ -93,6 +95,7 @@ def _fetch_version_post(post, headers):
             },
             {
                 "game": "鳴潮",
+                "url": ARTICLE_URL.format(post["articleId"]),
                 "title": second_half_title,
                 "dates": second_half_date.strftime("%Y-%m-%d"),
                 "image": None
@@ -134,6 +137,7 @@ def get_ww_preview_events(posts, headers):
             "dates": dt.strftime("%Y-%m-%d"),
             "image": None,
             "type": "preview",  # predict.py 看到真實前瞻就不再加預估的
+            "url": ARTICLE_URL.format(post["articleId"]),
         })
         article_ids.append(post["articleId"])
         if len(results) >= MAX_PREVIEWS:

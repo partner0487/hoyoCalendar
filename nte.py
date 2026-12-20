@@ -218,6 +218,7 @@ def fetch_nte():
     def fill_image(event):
         detail_url = event.pop("_detail_url", None)
         if detail_url:
+            event["url"] = detail_url  # 來源公告，點大圖時開啟
             event["image"] = fetch_detail_image(detail_url, headers)
 
     with ThreadPoolExecutor(max_workers=DETAIL_WORKERS) as pool:
