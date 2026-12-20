@@ -71,17 +71,22 @@ def _fetch_version_post(post, headers):
             return []
         dt = datetime.strptime(matches[0], "%Y年%m月%d日")
 
+        # 標題只有「X.X版本更新維護預告」，版本名稱寫在內文第一段：「進行4.0版本「歸於暮鄉的舊痂」的更新維護」
+        version_number = clean_title.replace("版本", "").strip()
+        name_match = re.search(re.escape(version_number) + r"版本「([^」]+)」", text)
+        version_title = f"{version_number}版本「{name_match.group(1)}」更新" if name_match else f"{version_number}版本 更新"
+
         img_url = None
         img_tag = soup.find("img")
         if img_tag and img_tag.get("src"):
             img_url = img_tag["src"]
 
         second_half_date = dt + timedelta(days=21)
-        second_half_title = clean_title.replace("版本", "").strip() + " 下半卡池"
+        second_half_title = f"{version_number}版本 下半卡池"
         return [
             {
                 "game": "鳴潮",
-                "title": clean_title,
+                "title": version_title,
                 "dates": dt.strftime("%Y-%m-%d"),
                 "image": img_url,
                 "type": "version",  # 給 predict.py 推算下個版本與前瞻用
