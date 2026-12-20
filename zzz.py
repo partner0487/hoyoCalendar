@@ -1,4 +1,4 @@
-"""《絕區零》：從官網「公告」與「新聞」分類抓版本更新、限時頻道（卡池）、危局強襲戰、式輿防衛戰與版本前瞻。"""
+"""《絕區零》：從官網「公告」與「新聞」分類抓版本更新、限時頻道（卡池）與版本前瞻；危局強襲戰、式輿防衛戰依固定週期推算。"""
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -13,13 +13,14 @@ NOTICE_CHANNEL = 296  # 「公告」：版本更新公告、限時頻道
 NEWS_CHANNEL = 295    # 「新聞」：前瞻特別節目預告
 NOTICE_PAGE_SIZE = 60  # 每個版本約 20 則公告，60 則約涵蓋最近 3 個版本
 NEWS_PAGE_SIZE = 100  # 新聞發文多，100 則約涵蓋最近 3 個版本的前瞻
-ENDGAME_CYCLE_DAYS = 14  # 危局強襲戰、式輿防衛戰每期 14 天
-ENDGAME_PERIODS = 3      # 一個版本（42 天）3 期
+# 式輿防衛戰、危局強襲戰：各自每 14 天一期、和版本更新無關，兩者隔週輪流（例如 12/11 式輿、12/18 危局）
+ENDGAME_CYCLE_DAYS = 14
+ENDGAME_SCHEDULE = [("式輿防衛戰 更新", datetime(2026, 12, 11)), ("危局強襲戰 更新", datetime(2026, 12, 18))]
+ENDGAME_HISTORY_DAYS = 84  # 往前保留 6 期，進行中的那一期也要顯示
+ENDGAME_FUTURE_DAYS = 42
 
 VERSION_TITLE = re.compile(r"(\d+\.\d+)版本「([^」]+)」更新公告")
 VERSION_DATE = re.compile(r"【更新開始時間】\s*(\d{4}/\d{1,2}/\d{1,2})")
-ASSAULT_DATE = re.compile(r"第一期「危局強襲戰」更新時間為\s*(\d{4}/\d{1,2}/\d{1,2})")
-ASSAULT_PERIOD = re.compile(r"第(.)期試煉")
 BANNER_TITLE = re.compile(r"(\d+\.\d+)版本限時頻道(?:（(上期|下期)）)?")
 BANNER_START = re.compile(r"調頻活動時間為：\s*(?:(\d{4}/\d{1,2}/\d{1,2})|(\d+\.\d+)版本更新後)")
 BANNER_AGENT = re.compile(r"限定S級代理人\[([^\[\]（(]+)")
@@ -62,7 +63,7 @@ def _event(title, date, image=None, post=None, **extra):
 
 
 def parse_versions(posts):
-    """版本更新公告 → 版本更新與危局強襲戰；另外回傳 {版本號: 更新日}，給限時頻道「X.X版本更新後」用。"""
+    """版本更新公告 → 版本更新；另外回傳 {版本號: 更新日}，給限時頻道「X.X版本更新後」用。"""
     events, version_dates = [], {}
     for post in posts:
         title = VERSION_TITLE.search(post.get("sTitle") or "")
@@ -77,23 +78,21 @@ def parse_versions(posts):
         version, name = title.groups()
         version_dates[version] = version_date
         events.append(_event(f"{version}版本「{name}」更新", version_date, _banner_image(post), post, type="version"))
-
-        # 高難玩法：都從版本更新當天開始、每 14 天一期；同一天更新的合併成一筆
-        endgame = {}  # 日期 → 當天更新的玩法
-        # 式輿防衛戰：公告沒寫日期
-        if "式輿防衛戰" in text:
-            for i in range(ENDGAME_PERIODS):
-                endgame.setdefault(version_date + timedelta(days=ENDGAME_CYCLE_DAYS * i), []).append("式輿防衛戰")
-        # 危局強襲戰：有些公告會另外寫第一期日期
-        assault = ASSAULT_DATE.search(text)
-        first = _date(assault.group(1)) if assault else (version_date if "危局強襲戰" in text else None)
-        if first:
-            periods = len(set(ASSAULT_PERIOD.findall(text))) or ENDGAME_PERIODS
-            for i in range(periods):
-                endgame.setdefault(first + timedelta(days=ENDGAME_CYCLE_DAYS * i), []).append("危局強襲戰")
-        for date, names in endgame.items():
-            events.append(_event("、".join(names) + " 更新", date, post=post))
     return events, version_dates
+
+
+def endgame_events(today=None):
+    """式輿防衛戰、危局強襲戰：從固定基準日每 14 天推算，不看公告（公告寫的是版本內容，不是每期的換期日）。"""
+    today = today or datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    first, last = today - timedelta(days=ENDGAME_HISTORY_DAYS), today + timedelta(days=ENDGAME_FUTURE_DAYS)
+    events = []
+    for title, anchor in ENDGAME_SCHEDULE:
+        # 從基準日往前或往後跳到第一個 >= first 的日期
+        date = anchor + timedelta(days=ENDGAME_CYCLE_DAYS * -((anchor - first).days // ENDGAME_CYCLE_DAYS))
+        while date <= last:
+            events.append(_event(title, date))
+            date += timedelta(days=ENDGAME_CYCLE_DAYS)
+    return events
 
 
 def parse_banners(posts, version_dates, version_list):
@@ -174,6 +173,7 @@ def fetch_zzz():
     events, version_dates = parse_versions(notices)
     events.extend(parse_banners(notices, version_dates, [e for e in events if e.get("type") == "version"]))
     events.extend(parse_previews(news))
+    events.extend(endgame_events())
     return events
 
 
