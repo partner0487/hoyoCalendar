@@ -83,8 +83,15 @@ def parse_versions(posts):
     return events, version_dates
 
 
-def parse_banners(posts, version_dates):
-    """限時頻道公告 → 卡池。有分上下期時各一篇；只有一篇時整個版本同一期。"""
+def parse_banners(posts, version_dates, version_list):
+    """限時頻道公告 → 卡池。有分上下期時各一篇；只有一篇時整個版本同一期。
+    第一期會直接併進 version_list 裡的版本更新事件（原地修改標題），不另外產生事件。"""
+    version_events = {}
+    for e in version_list:
+        m = re.match(r"(\d+\.\d+)版本", e["title"])
+        if m:
+            version_events[m.group(1)] = e
+
     events = []
     for post in posts:
         title = BANNER_TITLE.search(post.get("sTitle") or "")
@@ -101,6 +108,14 @@ def parse_banners(posts, version_dates):
         if not date:
             continue  # 「X.X版本更新後」但沒抓到該版本的更新公告
         agents = "、".join(dict.fromkeys(a.strip() for a in BANNER_AGENT.findall(text)))
+
+        # 第一期卡池一定和版本更新同一天：合併成一筆，角色接在版本更新標題後面
+        version_event = version_events.get(version)
+        if half != "下期" and version_event and version_event["dates"] == date.strftime("%Y-%m-%d"):
+            if agents:
+                version_event["title"] += f"（{agents}）"
+            continue
+
         label = f"「{agents}」" if agents else " "
         prefix = f"{version}版本 下半" if half == "下期" else f"{version}版本"
         events.append(_event(f"{prefix}{label}卡池".replace("  ", " "), date, _banner_image(post)))
@@ -144,7 +159,7 @@ def fetch_zzz():
         notices, news = notices_future.result(), news_future.result()
 
     events, version_dates = parse_versions(notices)
-    events.extend(parse_banners(notices, version_dates))
+    events.extend(parse_banners(notices, version_dates, [e for e in events if e.get("type") == "version"]))
     events.extend(parse_previews(news))
     return events
 
