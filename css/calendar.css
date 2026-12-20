@@ -45,7 +45,7 @@ body {
   max-width: 1000px;
   margin: 0 auto 16px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* 5 款遊戲在桌面排成一行 */
   gap: 10px;
 }
 
@@ -310,26 +310,27 @@ body {
     font-size: 1.4rem;
   }
 
-  /* 四個遊戲篩選排成一行 */
+  /* 五個遊戲篩選排成一行（360px 寬的手機也放得下） */
   .game-filter {
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 4px;
     margin: 4px auto 12px;
   }
 
   /* check.css 比這裡晚載入，加上 .game-filter 提高優先度 */
   .game-filter .game-card {
-    gap: 5px;
-    padding: 3px 8px 3px 3px;
+    gap: 3px;
+    padding: 2px 7px 2px 2px;
   }
 
   .game-filter .game-card .game-avatar {
-    width: 24px;
-    height: 24px !important;
+    width: 20px;
+    height: 20px !important;
   }
 
   .game-filter .game-card span {
-    font-size: 13px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   .fc .fc-toolbar-title {

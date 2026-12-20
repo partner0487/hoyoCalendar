@@ -11,7 +11,7 @@
       "destination": "/api/subscribe.py"
     },
     {
-      "source": "/calendar/:game(genshin|starrail|ww|nte).ics",
+      "source": "/calendar/:game(genshin|starrail|ww|nte|zzz).ics",
       "destination": "/api/subscribe.py?game=:game"
     }
   ],

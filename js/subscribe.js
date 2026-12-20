@@ -1,7 +1,7 @@
 // 「訂閱日曆」視窗：產生 /calendar.ics 訂閱網址，讓 Google、Apple、Outlook 日曆自動同步活動。
 // 不需要登入，網站也不會接觸到使用者的日曆。
 const FEED_PATH = "/calendar.ics";
-const ALL_GAMES = ["原神", "鐵道", "鳴潮", "異環"];
+const ALL_GAMES = ["原神", "鐵道", "鳴潮", "異環", "絕區零"];
 
 // 每款遊戲分開訂閱：訂閱日曆只能有一種顏色，分開訂閱才能各自上色。
 // 用不同路徑（不是 ?games= 參數），Google 才不會把它們當成同一個日曆。
@@ -10,6 +10,7 @@ const GAME_FEEDS = {
   鐵道: { path: "/calendar/starrail.ics", icon: "/assets/starrail-64.webp", color: "#3F51B5" },
   鳴潮: { path: "/calendar/ww.ics", icon: "/assets/wuwa-64.webp", color: "#E91E63" },
   異環: { path: "/calendar/nte.ics", icon: "/assets/nte-64.webp", color: "#7B1FA2" },
+  絕區零: { path: "/calendar/zzz.ics", icon: "/assets/zzz-64.webp", color: "#EF6C00" },
 };
 
 const toWebcal = (url) => url.replace(/^https?:/, "webcal:");

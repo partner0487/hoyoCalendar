@@ -5,6 +5,7 @@ from genshin import fetch_genshin
 from starrail import fetch_starrail
 from ww import fetch_ww
 from nte import fetch_nte
+from zzz import fetch_zzz
 from predict import predict_events
 
 
@@ -14,6 +15,7 @@ FETCHERS = [
     ("鐵道", "starrail", fetch_starrail),
     ("鳴潮", "ww", fetch_ww),
     ("異環", "nte", fetch_nte),
+    ("絕區零", "zzz", fetch_zzz),
 ]
 
 # 整體最多等幾秒。日曆 App（例如 Google 日曆）抓訂閱網址的逾時很短，

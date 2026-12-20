@@ -11,8 +11,8 @@ SITE_URL = "https://hoyo-calendar.vercel.app"
 
 # 單一遊戲訂閱（/calendar/genshin.ics 等）用的網址代號、日曆顏色。
 # 日曆 App 的訂閱日曆只能有一種顏色，所以每款遊戲分開訂閱才能各自上色。
-GAME_CODES = {"genshin": "原神", "starrail": "鐵道", "ww": "鳴潮", "nte": "異環"}
-GAME_COLORS = {"原神": "#4CAF50", "鐵道": "#3F51B5", "鳴潮": "#E91E63", "異環": "#7B1FA2"}
+GAME_CODES = {"genshin": "原神", "starrail": "鐵道", "ww": "鳴潮", "nte": "異環", "zzz": "絕區零"}
+GAME_COLORS = {"原神": "#4CAF50", "鐵道": "#3F51B5", "鳴潮": "#E91E63", "異環": "#7B1FA2", "絕區零": "#EF6C00"}
 ALL_GAMES = list(GAME_CODES.values())
 
 
@@ -68,7 +68,7 @@ def build_ics(events, games=None):
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         f"X-WR-CALNAME:{_escape(calendar_name(games))}",
-        f"X-WR-CALDESC:{_escape('原神、崩壞：星穹鐵道、鳴潮、異環的版本與活動更新 ' + SITE_URL)}",
+        f"X-WR-CALDESC:{_escape('原神、崩壞：星穹鐵道、鳴潮、異環、絕區零的版本與活動更新 ' + SITE_URL)}",
         "X-WR-TIMEZONE:Asia/Taipei",
         # 建議日曆 App 每 6 小時重新抓一次（實際頻率由各 App 決定，Google 約 8–24 小時）
         "REFRESH-INTERVAL;VALUE=DURATION:PT6H",

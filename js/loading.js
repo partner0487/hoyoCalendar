@@ -2,7 +2,8 @@ const gameColors = {
   原神: "#4CAF50",
   鐵道: "#3F51B5",
   鳴潮: "#E91E63",
-  異環: "#7B1FA2"
+  異環: "#7B1FA2",
+  絕區零: "#EF6C00",
 };
 
 // 日曆事件前的遊戲圖示（與上方篩選按鈕同一組圖）
@@ -11,9 +12,10 @@ const gameIcons = {
   鐵道: "/assets/starrail-64.webp",
   鳴潮: "/assets/wuwa-64.webp",
   異環: "/assets/nte-64.webp",
+  絕區零: "/assets/zzz-64.webp",
 };
 
-let selectedGames = new Set(["原神", "鐵道", "鳴潮", "異環"]);
+let selectedGames = new Set(Object.keys(gameColors));
 
 // 讀取快取的事件；舊版可能存過 API 的錯誤物件，不是陣列就當作沒有快取
 function loadCachedEvents() {
@@ -30,9 +32,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const loadingScreen = document.getElementById("loadingScreen");
   const updateBtn = document.getElementById("updateBtn");
 
-  const savedGames = JSON.parse(
-    localStorage.getItem("selectedGames") || '["原神","鐵道","鳴潮", "異環"]'
-  );
+  const allGames = [...document.querySelectorAll("#gameFilter input")].map((cb) => cb.value);
+  const savedGames = JSON.parse(localStorage.getItem("selectedGames") || JSON.stringify(allGames));
+  // 之前存過篩選的人，新加入的遊戲（例如絕區零）預設要勾選，不能因為舊紀錄裡沒有就被隱藏
+  const knownGames = JSON.parse(localStorage.getItem("knownGames") || '["原神","鐵道","鳴潮","異環"]');
+  allGames.filter((g) => !knownGames.includes(g)).forEach((g) => savedGames.push(g));
+  localStorage.setItem("knownGames", JSON.stringify(allGames));
+  localStorage.setItem("selectedGames", JSON.stringify(savedGames));
 
   selectedGames = new Set(savedGames);
 

@@ -1,7 +1,7 @@
 // Service Worker：讓網站可以「加到主畫面」，並在沒有網路時仍能打開。
 // 一律先走網路、失敗才用快取，所以不會讓使用者看到舊版網站。
 // 活動資料本來就存在 localStorage，離線時會顯示上次載入的內容。
-const CACHE = "hoyo-calendar-v2"; // 檔案清單變動時改版本號，舊快取會在 activate 時清掉
+const CACHE = "hoyo-calendar-v3"; // 檔案清單變動時改版本號，舊快取會在 activate 時清掉
 
 // 離線時打開網站需要的檔案
 const CORE = [
@@ -17,6 +17,7 @@ const CORE = [
   "/assets/starrail-64.webp",
   "/assets/wuwa-64.webp",
   "/assets/nte-64.webp",
+  "/assets/zzz-64.webp",
   "https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js",
 ];
 

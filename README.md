@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Vercel](https://img.shields.io/badge/Vercel-Deployed-black?style=flat&logo=vercel)](https://hoyo-calendar.vercel.app)
 
-把 **《原神》、《崩壞：星穹鐵道》、《鳴潮》、《異環》** 的版本更新、卡池與活動日期，自動整理成一個日曆。
+把 **《原神》、《崩壞：星穹鐵道》、《鳴潮》、《異環》、《絕區零》** 的版本更新、卡池與活動日期，自動整理成一個日曆。
 不用登入，就能直接訂閱到 **Google 日曆、Apple 行事曆或 Outlook**，新活動會自動同步過去。
 
 **👉 [https://hoyo-calendar.vercel.app](https://hoyo-calendar.vercel.app)**
@@ -15,11 +15,11 @@
 ## 功能
 
 ### 看日曆
-- **四款遊戲一次看**：自動抓取各遊戲官方公告，整理出版本更新、版本前瞻、上下半卡池、深境螺旋、幻想真境劇詩、混沌回憶、末日幻影、虛構敘事、逆境深塔、冥歌海墟、軌外之境等日期。
+- **五款遊戲一次看**：自動抓取各遊戲官方公告，整理出版本更新、版本前瞻、上下半卡池、深境螺旋、幻想真境劇詩、混沌回憶、末日幻影、虛構敘事、逆境深塔、冥歌海墟、軌外之境、危局強襲戰等日期。
 - **遊戲篩選**：上方的遊戲按鈕可以只看想關注的遊戲，選擇會記在瀏覽器裡。
 - **即將到來**：日曆上方的卡片會顯示每款遊戲的下一個活動和倒數天數，點卡片會跳到那一天。
 - **進行中與已結束**：活動會一直維持亮色，直到下一次同類活動開始才淡化（例如深境螺旋到下次深境螺旋、卡池到換下一個卡池），一眼就能看出目前進行中的內容。
-- **版本前瞻**：原神、崩壞：星穹鐵道、鳴潮會抓取官方的前瞻公告，使用真實日期。官方還沒公告時先用推估日期：原神、鐵道、鳴潮為版本更新前 12 天，異環因台服較晚更新，為更新前 14 天。
+- **版本前瞻**：原神、崩壞：星穹鐵道、鳴潮、絕區零會抓取官方的前瞻公告，使用真實日期。官方還沒公告時先用推估日期：多數遊戲為版本更新前 12 天，異環因台服較晚更新，為更新前 14 天。
 - **下個版本推算**：官方通常在更新當天才公告新版本，所以網站會依「一個版本約 42 天」推算下個版本更新日。推算的活動有斜紋和「（預估）」標示；官方公告出來後會自動改用真實日期。
 - **異環下半卡池**：官方沒有公告新角色卡池的版本，會在版本開始後第 21 天補上「下半卡池」；官方公告後會改顯示角色名稱。
 - **活動大圖**：滑鼠移到附圖片的活動上會預覽官方大圖，點一下可以放大，手機也能用。
@@ -37,6 +37,7 @@
 | 崩壞：星穹鐵道 | `https://hoyo-calendar.vercel.app/calendar/starrail.ics` |
 | 鳴潮 | `https://hoyo-calendar.vercel.app/calendar/ww.ics` |
 | 異環 | `https://hoyo-calendar.vercel.app/calendar/nte.ics` |
+| 絕區零 | `https://hoyo-calendar.vercel.app/calendar/zzz.ics` |
 
 > Google 日曆請用**電腦**加入（手機 App 不支援用網址訂閱），加入後手機 App 會自動同步。
 
@@ -57,7 +58,7 @@
 ### 後端（Vercel Serverless Functions，Python）
 - **`/api/update`**：網站使用的活動資料（JSON）。
 - **`/calendar.ics`、`/calendar/<遊戲>.ics`**：iCalendar 訂閱檔，可用 `?games=原神,鐵道` 篩選遊戲。
-- **爬蟲**：`requests` + `BeautifulSoup4` 解析各遊戲官方公告；四款遊戲同時抓取，整體最多等 8 秒，某個官網卡住時只略過那款遊戲。
+- **爬蟲**：`requests` + `BeautifulSoup4` 解析各遊戲官方公告；五款遊戲同時抓取，整體最多等 8 秒，某個官網卡住時只略過那款遊戲。
 - **推算**：`predict.py` 依最新版本推算下個版本與版本前瞻；已抓到官方前瞻公告的版本就不再推估。
 - **CDN 快取**：成功的回應會在 Vercel CDN 快取 10 分鐘，避免重複抓取官網。
 - **部署地區**：函式部署在新加坡（`sin1`），離各遊戲的資料來源都近。
@@ -76,8 +77,8 @@
 ├─ api/
 │  ├─ update.py            /api/update
 │  └─ subscribe.py         /calendar.ics 訂閱檔
-├─ main.py                 同時抓取四款遊戲、合併結果
-├─ genshin.py / starrail.py / ww.py / nte.py   各遊戲爬蟲
+├─ main.py                 同時抓取五款遊戲、合併結果
+├─ genshin.py / starrail.py / ww.py / nte.py / zzz.py   各遊戲爬蟲
 ├─ predict.py              下個版本與版本前瞻推算
 ├─ feed.py                 產生 iCalendar（.ics）
 └─ vercel.json             路由、部署地區、安全標頭

@@ -95,6 +95,17 @@
     color: #7B1FA2;
 }
 
+/* 【絕區零】選取狀態：新艾利都橘 */
+.game-cb-label input:checked+.zzz-active {
+    border-color: #EF6C00;
+    background-color: rgba(239, 108, 0, 0.1);
+    box-shadow: 0 0 8px rgba(239, 108, 0, 0.3);
+}
+
+.game-cb-label input:checked+.zzz-active span {
+    color: #EF6C00;
+}
+
 /* 選取時頭像恢復彩色 */
 .game-cb-label input:checked+.game-card .game-avatar {
     filter: grayscale(0%);
