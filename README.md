@@ -79,6 +79,7 @@
 ├─ loading/                開場小動畫（loading1.mp4）
 ├─ sw.js                   Service Worker（離線、加到主畫面）
 ├─ manifest.webmanifest    App 名稱與圖示
+├─ robots.txt / sitemap.xml   給搜尋引擎（Google Search Console）
 ├─ api/                    Vercel 函式入口
 │  ├─ update.py            /api/update
 │  └─ subscribe.py         /calendar.ics 訂閱檔

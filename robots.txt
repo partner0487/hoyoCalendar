@@ -1,0 +1,6 @@
+# 全部開放給搜尋引擎。不擋 /api/update：Google 算繪首頁時要靠它載入活動；
+# 也不擋 /calendar*.ics：日曆 App 抓訂閱檔時可能會參考這個檔案。
+User-agent: *
+Allow: /
+
+Sitemap: https://hoyo-calendar.vercel.app/sitemap.xml

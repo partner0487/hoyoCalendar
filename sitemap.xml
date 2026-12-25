@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 給 Google Search Console 的網站地圖：只列出要被搜尋到的頁面（API 與訂閱檔不列） -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://hoyo-calendar.vercel.app/</loc>
+    <changefreq>daily</changefreq>
+  </url>
+  <url>
+    <loc>https://hoyo-calendar.vercel.app/Privacy.html</loc>
+    <changefreq>yearly</changefreq>
+  </url>
+</urlset>
